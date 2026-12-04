@@ -475,6 +475,17 @@ FR = {
         "INSEAD<br/>Online microcredential": "INSEAD<br/>Microcertification en ligne",
         "INSEAD – Online microcredential":   "INSEAD – Microcertification en ligne",
         "September 2024":                    "Septembre 2024",
+        # iSAQB CPSA-F topics (right column)
+        "Software architecture fundamentals; role and tasks of the software architect":
+            "Fondamentaux de l'architecture logicielle ; rôle et missions de l'architecte logiciel",
+        "Architecture requirements and goals, including quality goals":
+            "Exigences et objectifs d'architecture, dont les objectifs de qualité",
+        "Components, building blocks, interfaces, and dependencies":
+            "Composants, briques logicielles, interfaces et dépendances",
+        "Cross-cutting concerns and technical concepts":
+            "Aspects transverses et concepts techniques",
+        "Documentation and communication of architectures":
+            "Documentation et communication des architectures",
         "November 2026":                     "Novembre 2026",
         "Core negotiation concepts across theoretical, cognitive, and strategic dimensions":
             "Concepts clés de la négociation : dimensions théoriques, cognitives et stratégiques",
@@ -1328,6 +1339,7 @@ def render_html(data: dict) -> str:
       .page {{ box-shadow: none; max-width: 100%; }}
       .lang-toggle, #inapp-banner {{ display: none !important; }}
       /* Slightly denser than on screen so the longer French text also fits on two A4 pages */
+      body {{ line-height: 1.4; }}
       .left-col, .right-col {{ padding-bottom: 0; }}
       .exp-entry, .edu-entry, .cert-right-entry {{ margin-bottom: 10px; }}
       .rsection {{ margin-top: 14px; }}
