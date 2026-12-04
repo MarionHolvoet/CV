@@ -359,7 +359,9 @@ FR = {
         "Ingénieure logiciel spécialisée dans les systèmes embarqués et backend, avec un Master en "
         "Ingénierie des Dispositifs Médicaux et la certification iSAQB&nbsp;CPSA-F. Axée sur l'architecture "
         "logicielle, la conception système, la sécurité produit et le développement rigoureux dans des "
-        "environnements à exigences qualité élevées.<br/><br/>"
+        "environnements à exigences qualité élevées. Expérimentée dans le pilotage d'agents IA de "
+        "développement sous contrôle humain : décisions de conception, revues de code multi-agents, "
+        "validation sur cible et approbation des versions.<br/><br/>"
     ),
     # language names / levels
     "English": "Anglais",  "French": "Français",  "German": "Allemand",
@@ -378,6 +380,7 @@ FR = {
         "REST API | HTTPS",
         "SCPI | VXI-11",
         "GoogleTest | Pytest | CI/CD",
+        "Analyse statique | Sanitizers | Couverture de code",
         "SBOM | CycloneDX | CRA",
         "Qt | Svelte | HDF5",
     ],
@@ -418,20 +421,20 @@ FR = {
     # full bullet FR translations (list-index matched per company)
     "exp_items_fr": {
         "Metrolab Technology SA": [
-            "Développement de la couche de contrôle C++ d'un magnétomètre optique quantique (orchestration des mesures, politiques de sécurité laser, API REST/SSE, découverte de services Avahi, concurrence sans verrou) et de son architecture de test (émulation déterministe du micrologiciel, tests de bout en bout, CI/CD).",
-            "Développement de la plateforme Linux embarquée (Yocto) d'un teslamètre RMN jusqu'à sa première version officielle : mises à jour A/B avec RAUC et rollback ; optimisation des temps de démarrage et d'extinction.",
-            "Pilotage de la préparation du produit au Cyber Resilience Act (CRA) européen : SBOM CycloneDX générés par le build, triage des vulnérabilités, mises à jour signées via une PKI interne et un jeton matériel, et accès SSH par clé uniquement.",
-            "Rédaction de la documentation d'architecture arc42 d'une nouvelle plateforme de développement : décisions d'architecture, limites du système, stratégies d'évolutivité et modèles de conception UML.",
+            "Conception et réalisation de la couche de contrôle C++ d'un magnétomètre optique quantique (orchestration des mesures, politiques de sécurité laser, API REST/SSE, découverte de services Avahi, concurrence sans verrou) et de son architecture de test indépendante du matériel (émulation déterministe du micrologiciel, tests de bout en bout, CI/CD).",
+            "Développement de la plateforme Linux embarquée (Yocto) d'un teslamètre RMN jusqu'à sa première version officielle : mises à jour A/B avec RAUC et rollback ; optimisation des temps de démarrage et d'extinction. Responsable de la décision de mise en production (go/no-go).",
+            "Pilotage de la préparation du teslamètre RMN au règlement européen sur la cyberrésilience (Cyber Resilience Act, CRA) : évaluation des risques de cybersécurité, SBOM CycloneDX générés par le build, triage des vulnérabilités, paquets de mise à jour système signés (autorité de certification interne, clé de signature sur jeton matériel) et accès SSH par clé uniquement.",
+            "Rédaction de la documentation d'architecture arc42 d'une nouvelle plateforme pour les futurs instruments, avec définition de ses décisions d'architecture, du périmètre du système, des stratégies d'évolutivité et des modèles UML de conception.",
             "Développement d'une application tactile Qt 6 : concurrence, politique de verrouillage multi-clients et tests automatisés de toutes les commandes SCPI.",
             "Implémentation de traitements du signal en C++ (Boost, Eigen) ; extension d'une application C++/Qt multiplateforme (Linux, Windows, macOS sur ARM et x86).",
-            "Conception de pipelines GitLab CI/CD et d'environnements de build Docker à partir des chaînes d'outils du SDK Yocto, pour des builds reproductibles.",
+            "Conception de pipelines GitLab CI/CD et d'environnements de build Docker à partir des chaînes d'outils du SDK Yocto ; administration de GitLab.",
         ],
         "Spacetek Technology AG": [
-            "Développement de logiciels embarqués en C et C++ avec CMake. Images Linux personnalisées avec Yocto. Déploiement OTA avec Mender.",
-            "Développement d'API RESTful en Go sur HTTPS. Gestion d'un lac de données HDF5.",
-            "Traitement en temps réel de signaux bruités en Python et C++. Développement d'un SDK.",
-            "Développement front-end avec Qt (C++) et Svelte (JavaScript).",
-            "Tests avec GoogleTest et Pytest. Pipelines GitLab CI/CD.",
+            "Développement de logiciels embarqués en C et C++ (CMake) pour un instrument de mesure scientifique ; création d'images Linux Yocto personnalisées avec mises à jour OTA via Mender.",
+            "Implémentation d'API REST en Go sur HTTPS ; gestion d'un lac de données HDF5.",
+            "Traitement du signal en temps réel pour des signaux bruités en Python et C++ ; création du SDK de l'instrument.",
+            "Réalisation d'interfaces utilisateur en Qt (C++) et Svelte (JavaScript).",
+            "Ajout de tests automatisés (GoogleTest, Pytest) ; maintenance des pipelines GitLab CI/CD.",
         ],
         "Ottobock_1": [
             "Contrôle moteur en boucle fermée pour prothèses haut de gamme en C++, Python et Node.js.",
@@ -1266,7 +1269,7 @@ def render_html(data: dict) -> str:
     }}
 
     /* ── Print styles ───────────────────────────────────────────────── */
-    @page {{ margin: 1.5cm 1.8cm 1.5cm 1.2cm; }}
+    @page {{ margin: 1.5cm 1.2cm 1.5cm 1.2cm; }}
     @media print {{
       body {{ background: #fff; print-color-adjust: exact; -webkit-print-color-adjust: exact; }}
       .page {{ box-shadow: none; max-width: 100%; }}

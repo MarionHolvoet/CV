@@ -170,7 +170,9 @@
 Software Engineer specialized in embedded and backend systems,
 with a Master's degree in Medical Device Engineering and iSAQB\,CPSA-F
 certification. Focused on software architecture, system design,
-product security, and safety-conscious development in quality-critical environments.\par\vspace{4pt}
+product security, and safety-conscious development in quality-critical environments.
+Experienced in directing AI coding agents under human control: design decisions,
+multi-agent code reviews, on-target validation, and release sign-off.\par\vspace{4pt}
 }
 
 % -- Contact ------------------------------------------------
@@ -210,6 +212,7 @@ product security, and safety-conscious development in quality-critical environme
 \skillitem{REST API | HTTPS}
 \skillitem{SCPI | VXI-11}
 \skillitem{GoogleTest | Pytest | CI/CD}
+\skillitem{Static analysis | Sanitizers | Code coverage}
 \skillitem{SBOM | CycloneDX | CRA}
 \skillitem{Qt | Svelte | HDF5}
 
@@ -232,21 +235,21 @@ product security, and safety-conscious development in quality-critical environme
 \rsection{Professional Experience}
 
 \expentry{Software Engineer}{Metrolab Technology SA\,|\,Switzerland}{October 2023 -- Present}{%
-  \item Engineered the C++ control layer of a quantum optical magnetometer (measurement orchestration, laser safety policies, REST/SSE APIs, Avahi discovery, lock-free concurrency) and its test architecture (deterministic firmware emulation, end-to-end tests, CI/CD).
-  \item Developed the Yocto-based embedded Linux platform of an NMR teslameter up to its first official release: RAUC A/B updates with rollback; optimized boot and power-down times.
-  \item Led the product's EU Cyber Resilience Act (CRA) readiness: CycloneDX SBOMs from the build, vulnerability triage, signed updates under an in-house PKI with a hardware token, and key-only SSH.
-  \item Authored the arc42 architecture documentation of a new development platform: architectural decisions, system boundaries, scalability strategies, and UML design models.
+  \item Designed and built the C++ control layer of a quantum optical magnetometer (measurement orchestration, laser safety policies, REST/SSE APIs, Avahi discovery, lock-free concurrency) and its hardware-independent test architecture (deterministic firmware emulation, end-to-end tests, CI/CD).
+  \item Developed the Yocto-based embedded Linux platform of an NMR teslameter up to its first official release: RAUC A/B updates with rollback; optimized boot and power-down times. Owned the release go/no-go decision.
+  \item Led EU Cyber Resilience Act (CRA) readiness for the NMR teslameter: cybersecurity risk assessment, CycloneDX SBOMs from the build, vulnerability triage, signed system update bundles (in-house CA, release key on a hardware token), and key-only SSH access.
+  \item Authored the arc42 architecture documentation of a new platform for future instruments, defining its architectural decisions, system boundaries, scalability strategies, and UML design models.
   \item Developed a Qt 6 touchscreen application: concurrency, a multi-client lock policy, and automated testing of all SCPI commands.
   \item Implemented C++ signal processing (Boost, Eigen); extended a cross-platform C++/Qt application (Linux, Windows, macOS on ARM and x86).
-  \item Designed GitLab CI/CD pipelines and Docker build environments from Yocto SDK toolchains for reproducible builds.
+  \item Designed GitLab CI/CD pipelines and Docker build environments from Yocto SDK toolchains; administered GitLab.
 }
 
 \expentry{Software Engineer}{Spacetek Technology AG\,|\,Switzerland}{April 2021 -- September 2023}{%
-  \item Embedded software development in C and C++ with CMake. Custom Linux images with Yocto. OTA deployment with Mender.
-  \item RESTful API development in Go over HTTPS. Data lake management with HDF5.
-  \item Real-time signal processing in Python and C++ for noisy signals. SDK development.
-  \item Front-end development with Qt (C++) and Svelte (JavaScript).
-  \item Testing with GoogleTest and Pytest. GitLab CI/CD pipelines.
+  \item Developed embedded software in C and C++ (CMake) for a scientific measurement instrument; built custom Yocto Linux images with OTA updates via Mender.
+  \item Implemented REST APIs in Go over HTTPS; managed an HDF5-based data lake.
+  \item Wrote real-time signal processing for noisy signals in Python and C++; created the instrument's SDK.
+  \item Delivered user interfaces in Qt (C++) and Svelte (JavaScript).
+  \item Added automated tests (GoogleTest, Pytest); maintained GitLab CI/CD pipelines.
 }
 
 \expentry{Research Engineer}{Ottobock\,|\,Germany}{September 2020 -- March 2021}{%
