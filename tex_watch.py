@@ -160,6 +160,22 @@ def parse_tex(tex_path: Path) -> dict:
     }
 
 
+def _parse_cert_macro(text: str, macro: str, n_args: int = 3) -> list[dict]:
+    """Collect \\<macro>{title}{issuer / type}{date}[{\\item ...}] entries (additional certifications)."""
+    entries = []
+    for m in re.finditer(r"\\" + macro + r"(?![a-zA-Z])", text):
+        args, _ = extract_args(text[m.end():], n_args)
+        sub = re.sub(r"\\\\(\[[^\]]*\])?", "<br/>", args[1])   # TeX line breaks
+        items = re.findall(r"\\item\s+(.*?)(?=\\item|$)", args[3], re.DOTALL) if n_args > 3 else []
+        entries.append({
+            "title": strip_tex(args[0]),
+            "sub":   strip_tex(sub),
+            "date":  strip_tex(args[2]),
+            "items": [strip_tex(i.strip()) for i in items if i.strip()],
+        })
+    return entries
+
+
 def _parse_left(text: str) -> dict:
     """Parse left-column sections from TeX snippet."""
     result = {
@@ -167,6 +183,7 @@ def _parse_left(text: str) -> dict:
         "contact":       [],   # list of (icon_hint, display, href_or_None)
         "languages":     [],   # list of (name, level)
         "cert_sidebar":  {},   # {title, title_href, sub, sub_href, date}
+        "cert_extra":    [],   # list of {title, sub, date} from \lcertitem
         "skills":        [],   # list of str
         "traits":        [],   # list of str
     }
@@ -203,10 +220,12 @@ def _parse_left(text: str) -> dict:
         result["languages"].append((m.group(1).strip(), m.group(2).strip()))
 
     # Certifications sidebar
-    cert_title_m = re.search(r"\\textbf\{([^}]+)\}", text[text.find("\\lsection{Certifications}"):])
+    # Brace-aware title: \textbf{iSAQB\textregistered{} CPSA-F} contains a nested {}
+    cert_sec     = text.find("\\lsection{Certifications}")
+    cert_tb      = text.find("\\textbf", cert_sec) if cert_sec != -1 else -1
     cert_date_m  = re.search(r"\\textit\{Issued:\s*([^}]+)\}",    text)
     cert_sub_m   = re.search(r"\\color\{muted\}(.*?)\\textit",     text, re.DOTALL)
-    cert_title   = strip_tex(cert_title_m.group(1)) if cert_title_m else ""
+    cert_title   = strip_tex(extract_args(text[cert_tb + len("\\textbf"):], 1)[0][0]) if cert_tb != -1 else ""
     cert_date    = cert_date_m.group(1).strip()      if cert_date_m  else ""
     cert_sub_raw = cert_sub_m.group(1)               if cert_sub_m   else ""
     cert_sub_raw = re.sub(r"\\\\", "<br/>", cert_sub_raw)
@@ -219,6 +238,7 @@ def _parse_left(text: str) -> dict:
         "sub_href":   "https://www.isaqb.org/certifications/cpsa-certifications/cpsa-foundation-level/",
         "date":       cert_date,
     }
+    result["cert_extra"] = _parse_cert_macro(text, "lcertitem")
 
     # Skills
     skills_start = text.find("\\lsection{Key Skills}")
@@ -242,6 +262,7 @@ def _parse_right(text: str) -> dict:
         "experience":    [],   # list of exp dicts
         "education":     [],   # list of edu dicts
         "cert_bullets":  [],   # list of str
+        "cert_entries":  [],   # list of {title, sub, date} from \certentry
     }
 
     # Experience entries
@@ -280,11 +301,14 @@ def _parse_right(text: str) -> dict:
     cert_block_m = re.search(r"\\rsection\{Certifications\}(.*?)\\rsection\{Hobbies\}", text, re.DOTALL)
     if cert_block_m:
         cert_block = cert_block_m.group(1)
+        # iSAQB bullets only: \certentry items (after it) are parsed by _parse_cert_macro below
+        cert_block = cert_block.split("\\certentry")[0]
         result["cert_bullets"] = [
             strip_tex(i.strip())
             for i in re.findall(r"\\item\s+(.*?)(?=\\item|\}|$)", cert_block, re.DOTALL)
             if i.strip()
         ]
+    result["cert_entries"] = _parse_cert_macro(text, "certentry", 4)
 
     return result
 
@@ -297,6 +321,11 @@ COMPANY_URLS = {
     "INRIA":                   "https://www.inria.fr",
     "LIRMM":                   "https://www.lirmm.fr",
     "Montpellier University":  "https://www.umontpellier.fr",
+}
+
+# Credential links for additional certifications (\lcertitem / \certentry), keyed by title
+CERT_URLS = {
+    "Negotiation Fundamentals": "https://certificates.insead.edu/4696f5c6-5ea6-468b-b1f7-b464df30713d#acc.4ZvbnVOj",
 }
 
 def company_html(raw: str) -> str:
@@ -443,6 +472,18 @@ FR = {
         "Préoccupations transversales et concepts techniques",
         "Documentation et communication des architectures",
     ],
+    # additional certifications (\lcertitem / \certentry): EN text → FR; EN is kept when absent
+    "cert_extra_fr": {
+        "INSEAD<br/>Online microcredential": "INSEAD<br/>Microcertification en ligne",
+        "INSEAD – Online microcredential":   "INSEAD – Microcertification en ligne",
+        "November 2026":                     "Novembre 2026",
+        "Core negotiation concepts across theoretical, cognitive, and strategic dimensions":
+            "Concepts clés de la négociation : dimensions théoriques, cognitives et stratégiques",
+        "Actionable techniques to improve negotiating behavior and outcomes":
+            "Techniques concrètes pour améliorer les comportements et les résultats en négociation",
+        "Analytical thinking, persuasion, and self-awareness":
+            "Esprit d'analyse, persuasion et conscience de soi",
+    },
     # hobbies / other
     "hobbies_fr": "Escalade &nbsp;·&nbsp; Randonnée &nbsp;·&nbsp; Ski / Snowboard &nbsp;·&nbsp; Batterie",
     "Hobbies":    "Loisirs",
@@ -574,6 +615,24 @@ def render_html(data: dict) -> str:
         f'        </div>\n'
         f'      </div>'
     )
+    # Additional certifications (\lcertitem in the TeX): same markup as the iSAQB block
+    cert_fr = FR.get("cert_extra_fr", {})
+    for c in left.get("cert_extra", []):
+        url = CERT_URLS.get(c["title"])
+        title_html = f'<a href="{url}" target="_blank" rel="noopener">{c["title"]}</a>' if url else c["title"]
+        cert_sidebar_html += (
+            f'\n      <div class="cert-sidebar">\n'
+            f'        <div class="cert-title">{title_html}</div>\n'
+            f'        <div class="cert-sub">\n'
+            f'          <span class="lang-en">{c["sub"]}</span>\n'
+            f'          <span class="lang-fr">{cert_fr.get(c["sub"], c["sub"])}</span>\n'
+            f'        </div>\n'
+            f'        <div class="cert-date" style="margin-top:4px;">\n'
+            f'          <span class="lang-en">Issued: {c["date"]}</span>\n'
+            f'          <span class="lang-fr">Délivré : {cert_fr.get(c["date"], c["date"])}</span>\n'
+            f'        </div>\n'
+            f'      </div>'
+        )
 
     # ── Experience entries ────────────────────────────────────────────────────
     ottobock_idx = 0
@@ -702,6 +761,30 @@ def render_html(data: dict) -> str:
         <ul class="cert-right-desc">
 {cert_bullets_html}
         </ul>
+      </div>""")
+    # Additional certifications (\certentry in the TeX): same markup as the iSAQB entry
+    for c in right.get("cert_entries", []):
+        url = CERT_URLS.get(c["title"])
+        a_open  = (f'<a href="{url}" target="_blank" rel="noopener" '
+                   f'style="color:inherit;text-decoration:none;">') if url else ""
+        a_close = "</a>" if url else ""
+        items_html = "\n".join(bullet_html(i, cert_fr.get(i, i)) for i in c.get("items", []))
+        desc_html = (f'\n        <ul class="cert-right-desc">\n{items_html}\n        </ul>'
+                     if items_html else "")
+        cert_right_html += textwrap.dedent(f"""
+
+      <div class="cert-right-entry">
+        <div class="cert-right-header">
+          <span class="cert-right-title">
+            <span class="lang-en">{a_open}{c["title"]}{a_close}</span><span class="lang-fr">{a_open}{cert_fr.get(c["title"], c["title"])}{a_close}</span>
+          </span>
+          <span class="cert-right-date">
+            <span class="lang-en">{c["date"]}</span><span class="lang-fr">{cert_fr.get(c["date"], c["date"])}</span>
+          </span>
+        </div>
+        <div class="cert-right-sub">
+          <span class="lang-en">{c["sub"]}</span><span class="lang-fr">{cert_fr.get(c["sub"], c["sub"])}</span>
+        </div>{desc_html}
       </div>""")
 
     # ── Hobbies ───────────────────────────────────────────────────────────────

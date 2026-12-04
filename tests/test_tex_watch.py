@@ -26,5 +26,30 @@ class TestTexWatch(unittest.TestCase):
         self.assertIn('left', data)
         self.assertIn('right', data)
 
+    def test_parse_sidebar_cert_title_with_nested_braces(self):
+        # \textregistered{} inside \textbf{...} must not cut the title short
+        left = tex_watch._parse_left(
+            "\\lsection{Certifications}\n"
+            r"{\small\color{dark}\textbf{iSAQB\textregistered{} CPSA-F}\par" "\n")
+        self.assertEqual(left['cert_sidebar']['title'], 'iSAQB\u00ae CPSA-F')
+
+    def test_parse_extra_certifications(self):
+        left = tex_watch._parse_left(
+            "\\lsection{Certifications}\n"
+            r"\lcertitem{Cert X}{Issuer\\Online course}{May 2030}" "\n")
+        self.assertEqual(left['cert_extra'], [
+            {'title': 'Cert X', 'sub': 'Issuer<br/>Online course', 'date': 'May 2030', 'items': []}])
+        right = tex_watch._parse_right(
+            "\\rsection{Certifications}\n"
+            "\\begin{itemize}\n  {\\small\n  \\item Main topic\n  }\n\\end{itemize}\n"
+            r"\certentry{Cert X}{Issuer -- Online course}{May 2030}{%" "\n"
+            "  \\item Topic A\n  \\item Topic B\n}\n"
+            "\\rsection{Hobbies}\n")
+        self.assertEqual(right['cert_entries'], [
+            {'title': 'Cert X', 'sub': 'Issuer \u2013 Online course', 'date': 'May 2030',
+             'items': ['Topic A', 'Topic B']}])
+        # \certentry items must not leak into the first (iSAQB) entry's bullet list
+        self.assertEqual(right['cert_bullets'], ['Main topic'])
+
 if __name__ == '__main__':
     unittest.main()

@@ -81,6 +81,30 @@
   \vspace{7pt}%
 }
 
+% Additional certification, LEFT column (same look as the iSAQB sidebar block)
+\newcommand{\lcertitem}[3]{%
+  % #1 = Title  #2 = Issuer / type  #3 = Date
+  \par\vspace{5pt}%
+  {\small\color{dark}\textbf{#1}\par
+  \vspace{1pt}%
+  \color{muted}#2\\[2pt]
+  \textit{Issued: #3}\par}%
+}
+
+% Additional certification, RIGHT column (same look as the iSAQB entry, no bullets)
+\newcommand{\certentry}[4]{%
+  % #1 = Title  #2 = Issuer / type  #3 = Date  #4 = description items (may be empty)
+  \vspace{4pt}%
+  \noindent{\bfseries\color{accent} #1}\hfill{\small\color{muted}\textit{#3}}\\
+  {\small\bfseries\color{dark} #2}\par
+  \ifx&#4&\else
+    \vspace{2pt}\begin{itemize}[leftmargin=1.4em, itemsep=2pt, topsep=2pt, parsep=0pt]
+      {\small\color{dark} #4}
+    \end{itemize}
+  \fi
+  \vspace{4pt}%
+}
+
 % Skill row — coloured square bullet
 \newcommand{\skillitem}[1]{%
   \noindent{\color{accent}\footnotesize$\blacksquare$}\hspace{5pt}{\small\color{dark} #1}\par\vspace{1pt}%
@@ -169,6 +193,7 @@ product security, and safety-conscious development in quality-critical environme
 \vspace{1pt}%
 \color{muted}Certified Professional for\\Software Architecture\\Foundation Level\\[2pt]
 \textit{Issued: September 2024}}
+\lcertitem{Negotiation Fundamentals}{INSEAD\\Online microcredential}{November 2026}
 
 % -- Key Skills ---------------------------------------------
 \lsection{Key Skills}
@@ -260,6 +285,11 @@ product security, and safety-conscious development in quality-critical environme
   }
 \end{itemize}
 \vspace{4pt}
+\certentry{Negotiation Fundamentals}{INSEAD -- Online microcredential}{November 2026}{%
+  \item Core negotiation concepts across theoretical, cognitive, and strategic dimensions
+  \item Actionable techniques to improve negotiating behavior and outcomes
+  \item Analytical thinking, persuasion, and self-awareness
+}
 
 % -- Hobbies ------------------------------------------------
 \rsection{Hobbies}
