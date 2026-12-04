@@ -484,8 +484,8 @@
         <h1>Marion Holvoet</h1>
         <div class="header-rule"></div>
         <span class="subtitle">
-          <span class="lang-en">Software Engineer &nbsp;|&nbsp; Architecture &amp; MedTech Systems</span>
-          <span class="lang-fr">Ingénieure Logiciel &nbsp;|&nbsp; Architecture &amp; Systèmes MedTech</span>
+          <span class="lang-en">Software Engineer &nbsp;|&nbsp; MedTech Systems &amp; Architecture</span>
+          <span class="lang-fr">Ingénieure Logiciel &nbsp;|&nbsp; Systèmes MedTech &amp; Architecture</span>
         </span>
       </div>
     </div>
@@ -504,8 +504,8 @@
         <div class="lsection-rule"></div>
       </div>
       <p class="profile-text">
-        <span class="lang-en">Software Engineer specialized in embedded and backend systems, with a Master's degree in Medical Device Engineering and iSAQB CPSA-F certification. Focused on software architecture, system design, and safety-conscious development in quality-critical environments.</span>
-        <span class="lang-fr">Ingénieure logiciel spécialisée dans les systèmes embarqués et backend, avec un Master en Ingénierie des Dispositifs Médicaux et la certification iSAQB&nbsp;CPSA-F. Axée sur l'architecture logicielle, la conception système et le développement rigoureux dans des environnements à exigences qualité élevées.<br/><br/></span>
+        <span class="lang-en">Software Engineer specialized in embedded and backend systems, with a Master's degree in Medical Device Engineering and iSAQB CPSA-F certification. Focused on software architecture, system design, product security, and safety-conscious development in quality-critical environments.</span>
+        <span class="lang-fr">Ingénieure logiciel spécialisée dans les systèmes embarqués et backend, avec un Master en Ingénierie des Dispositifs Médicaux et la certification iSAQB&nbsp;CPSA-F. Axée sur l'architecture logicielle, la conception système, la sécurité produit et le développement rigoureux dans des environnements à exigences qualité élevées.<br/><br/></span>
       </p>
 
       <!-- Contact -->
@@ -580,9 +580,11 @@
         <li><span class="skill-bullet">&#9632;</span><span class="lang-en">System Design | UML</span><span class="lang-fr">Conception du système | UML</span></li>
         <li><span class="skill-bullet">&#9632;</span>Embedded Linux</li>
         <li><span class="skill-bullet">&#9632;</span>CMake | Git | Docker</li>
-        <li><span class="skill-bullet">&#9632;</span>Yocto | Mender</li>
+        <li><span class="skill-bullet">&#9632;</span>Yocto | RAUC | Mender</li>
         <li><span class="skill-bullet">&#9632;</span>REST API | HTTPS</li>
+        <li><span class="skill-bullet">&#9632;</span>SCPI | VXI-11</li>
         <li><span class="skill-bullet">&#9632;</span>GoogleTest | Pytest | CI|CD</li>
+        <li><span class="skill-bullet">&#9632;</span>SBOM | CycloneDX | CRA</li>
         <li><span class="skill-bullet">&#9632;</span>Qt | Svelte | HDF5</li>
       </ul>
 
@@ -629,24 +631,32 @@
   <div class="exp-company"><span class="lang-en"><a href="https://www.metrolab.com" target="_blank" rel="noopener">Metrolab Technology SA</a> | Switzerland</span><span class="lang-fr"><a href="https://www.metrolab.com" target="_blank" rel="noopener">Metrolab Technology SA</a> | Suisse</span></div>
   <ul class="exp-desc">
     <li>
-      <span class="lang-en">Contributed to software architecture and system design by authoring an arc42 architecture documentation for a new development platform, defining architectural decisions, system boundaries, scalability strategies, and UML-based design models.</span>
-      <span class="lang-fr">Contribution à l'architecture logicielle et à la conception de systèmes en rédigeant une documentation d'architecture arc42 pour une nouvelle plate-forme de développement, en définissant les décisions architecturales, les limites du système, les stratégies d'évolutivité et les modèles de conception basés sur UML.</span>
+      <span class="lang-en">Engineered the C++ control layer of a quantum optical magnetometer (measurement orchestration, laser safety policies, REST/SSE APIs, Avahi discovery, lock-free concurrency) and its test architecture (deterministic firmware emulation, end-to-end tests, CI/CD).</span>
+      <span class="lang-fr">Conception de la couche de contrôle C++ d'un magnétomètre optique quantique (orchestration des mesures, politiques de sécurité laser, API REST/SSE, découverte Avahi, concurrence sans verrou) et de son architecture de test (émulation déterministe du micrologiciel, tests de bout en bout, CI/CD).</span>
     </li>
     <li>
-      <span class="lang-en">Engineered the C++ software control layer for a quantum optical magnetometer, implementing measurement orchestration, laser lifecycle and safety policies, exclusive resource locking, REST/SSE APIs, Avahi service discovery, and lock-free concurrency. Built the test architecture and CI/CD automation, including deterministic firmware emulation, end-to-end testing, and concurrency hardening.</span>
-      <span class="lang-fr">Conception de la couche de contrôle logiciel pour un magnétomètre optique quantique, mise en œuvre de l'orchestration des appareils, du verrouillage exclusif des ressources, des REST API avec événements envoyés par le serveur (SSE), de la découverte de services Avahi, de la concurrence sans verrouillage, des tests de bout en bout et de l'automatisation CI/CD.</span>
+      <span class="lang-en">Developed the Yocto-based embedded Linux platform of an NMR teslameter up to its first official release: RAUC A/B updates with rollback; optimized boot and power-down times.</span>
+      <span class="lang-fr">Développement de la plateforme Linux embarquée (Yocto) d'un teslamètre RMN jusqu'à sa première version officielle : mises à jour A/B avec RAUC et rollback ; optimisation des temps de démarrage et d'extinction.</span>
     </li>
     <li>
-      <span class="lang-en">Developed embedded Linux systems using Yocto. Implemented signal processing functionality in C++ using Boost and Eigen.</span>
-      <span class="lang-fr">Développer des systèmes embarqués Linux en utilisant Yocto. Implémentation de la fonctionnalité de traitement du signal dans C++ en utilisant Boost et Eigen.</span>
+      <span class="lang-en">Led the product's EU Cyber Resilience Act (CRA) readiness: CycloneDX SBOMs from the build, vulnerability triage, signed updates under an in-house PKI with a hardware token, and key-only SSH.</span>
+      <span class="lang-fr">Pilotage de la préparation du produit au Cyber Resilience Act (CRA) européen : SBOM CycloneDX générés par le build, triage des vulnérabilités, mises à jour signées via une PKI interne et un jeton matériel, et accès SSH par clé uniquement.</span>
     </li>
     <li>
-      <span class="lang-en">Extended and maintained a cross-platform C++/Qt application, supporting Linux, Windows, and macOS across ARM and x86 architectures.</span>
-      <span class="lang-fr">Extension et maintenance d'une application multiplateforme C++/Qt, prenant en charge Linux, Windows et macOS sur les architectures ARM et x86.</span>
+      <span class="lang-en">Authored the arc42 architecture documentation of a new development platform: architectural decisions, system boundaries, scalability strategies, and UML design models.</span>
+      <span class="lang-fr">Rédaction de la documentation d'architecture arc42 d'une nouvelle plateforme de développement : décisions d'architecture, limites du système, stratégies d'évolutivité et modèles de conception UML.</span>
     </li>
     <li>
-      <span class="lang-en">Designed and maintained GitLab CI/CD pipelines, creating Docker-based build environments from Yocto SDK toolchains for reproducible builds and automated testing.</span>
-      <span class="lang-fr">Conception et maintenance des pipelines GitLab CI/CD, créant des environnements de construction basés sur Docker à partir des chaînes d'outils Yocto SDK pour des constructions reproductibles et des tests automatisés.</span>
+      <span class="lang-en">Developed a Qt 6 touchscreen application: concurrency, a multi-client lock policy, and automated testing of all SCPI commands.</span>
+      <span class="lang-fr">Développement d'une application tactile Qt 6 : concurrence, politique de verrouillage multi-clients et tests automatisés de toutes les commandes SCPI.</span>
+    </li>
+    <li>
+      <span class="lang-en">Implemented C++ signal processing (Boost, Eigen); extended a cross-platform C++/Qt application (Linux, Windows, macOS on ARM and x86).</span>
+      <span class="lang-fr">Implémentation de traitements du signal en C++ (Boost, Eigen) ; extension d'une application C++/Qt multiplateforme (Linux, Windows, macOS sur ARM et x86).</span>
+    </li>
+    <li>
+      <span class="lang-en">Designed GitLab CI/CD pipelines and Docker build environments from Yocto SDK toolchains for reproducible builds.</span>
+      <span class="lang-fr">Conception de pipelines GitLab CI/CD et d'environnements de build Docker à partir des chaînes d'outils du SDK Yocto, pour des builds reproductibles.</span>
     </li>
   </ul>
 </div>

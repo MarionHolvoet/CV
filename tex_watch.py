@@ -311,7 +311,7 @@ def company_html(raw: str) -> str:
 
 FR = {
     # header
-    "subtitle": "Ingénieure Logiciel &nbsp;|&nbsp; Architecture &amp; Systèmes MedTech",
+    "subtitle": "Ingénieure Logiciel &nbsp;|&nbsp; Systèmes MedTech &amp; Architecture",
     # left column section titles
     "Profile":        "Profil",
     "Contact":        "Contact",
@@ -323,8 +323,8 @@ FR = {
     "profile": (
         "Ingénieure logiciel spécialisée dans les systèmes embarqués et backend, avec un Master en "
         "Ingénierie des Dispositifs Médicaux et la certification iSAQB&nbsp;CPSA-F. Axée sur l'architecture "
-        "logicielle, la conception système et le développement rigoureux dans des environnements à exigences "
-        "qualité élevées.<br/><br/>"
+        "logicielle, la conception système, la sécurité produit et le développement rigoureux dans des "
+        "environnements à exigences qualité élevées.<br/><br/>"
     ),
     # language names / levels
     "English": "Anglais",  "French": "Français",  "German": "Allemand",
@@ -339,9 +339,11 @@ FR = {
         "Conception du système | UML",
         "Embedded Linux",
         "CMake | Git | Docker",
-        "Yocto | Mender",
+        "Yocto | RAUC | Mender",
         "REST API | HTTPS",
+        "SCPI | VXI-11",
         "GoogleTest | Pytest | CI|CD",
+        "SBOM | CycloneDX | CRA",
         "Qt | Svelte | HDF5",
     ],
     "traits_fr": [
@@ -381,11 +383,13 @@ FR = {
     # full bullet FR translations (list-index matched per company)
     "exp_items_fr": {
         "Metrolab Technology SA": [
-            "Contribution à l'architecture logicielle et à la conception de systèmes en rédigeant une documentation d'architecture arc42 pour une nouvelle plate-forme de développement, en définissant les décisions architecturales, les limites du système, les stratégies d'évolutivité et les modèles de conception basés sur UML.",
-            "Conception de la couche de contrôle logiciel pour un magnétomètre optique quantique, mise en œuvre de l'orchestration des appareils, du verrouillage exclusif des ressources, des REST API avec événements envoyés par le serveur (SSE), de la découverte de services Avahi, de la concurrence sans verrouillage, des tests de bout en bout et de l'automatisation CI/CD.",
-            "Développer des systèmes embarqués Linux en utilisant Yocto. Implémentation de la fonctionnalité de traitement du signal dans C++ en utilisant Boost et Eigen.",
-            "Extension et maintenance d'une application multiplateforme C++/Qt, prenant en charge Linux, Windows et macOS sur les architectures ARM et x86.",
-            "Conception et maintenance des pipelines GitLab CI/CD, créant des environnements de construction basés sur Docker à partir des chaînes d'outils Yocto SDK pour des constructions reproductibles et des tests automatisés.",
+            "Conception de la couche de contrôle C++ d'un magnétomètre optique quantique (orchestration des mesures, politiques de sécurité laser, API REST/SSE, découverte Avahi, concurrence sans verrou) et de son architecture de test (émulation déterministe du micrologiciel, tests de bout en bout, CI/CD).",
+            "Développement de la plateforme Linux embarquée (Yocto) d'un teslamètre RMN jusqu'à sa première version officielle : mises à jour A/B avec RAUC et rollback ; optimisation des temps de démarrage et d'extinction.",
+            "Pilotage de la préparation du produit au Cyber Resilience Act (CRA) européen : SBOM CycloneDX générés par le build, triage des vulnérabilités, mises à jour signées via une PKI interne et un jeton matériel, et accès SSH par clé uniquement.",
+            "Rédaction de la documentation d'architecture arc42 d'une nouvelle plateforme de développement : décisions d'architecture, limites du système, stratégies d'évolutivité et modèles de conception UML.",
+            "Développement d'une application tactile Qt 6 : concurrence, politique de verrouillage multi-clients et tests automatisés de toutes les commandes SCPI.",
+            "Implémentation de traitements du signal en C++ (Boost, Eigen) ; extension d'une application C++/Qt multiplateforme (Linux, Windows, macOS sur ARM et x86).",
+            "Conception de pipelines GitLab CI/CD et d'environnements de build Docker à partir des chaînes d'outils du SDK Yocto, pour des builds reproductibles.",
         ],
         "Spacetek Technology AG": [
             "Développement de logiciels embarqués en C et C++ avec CMake. Images Linux personnalisées avec Yocto. Déploiement OTA avec Mender.",
