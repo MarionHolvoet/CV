@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Marion Holvoet – Software Engineer | MedTech Systems &amp; Architecture</title>
+  <title>Marion Holvoet – Software Engineer | Architecture &amp; MedTech Systems</title>
   <meta name="description" content="Software engineer with industry experience since 2020, mainly in C++ and embedded Linux, from prosthetics R&amp;D at a medical-device manufacturer to measurement instruments. CV in English and French." />
   <link rel="canonical" href="https://marionholvoet.github.io/CV/" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%2312343B'/%3E%3Ctext x='32' y='42' font-family='Helvetica,Arial,sans-serif' font-size='26' font-weight='700' fill='%237DC8C2' text-anchor='middle'%3EMH%3C/text%3E%3C/svg%3E" />
   <meta property="og:type" content="profile" />
-  <meta property="og:title" content="Marion Holvoet – Software Engineer | MedTech Systems &amp; Architecture" />
+  <meta property="og:title" content="Marion Holvoet – Software Engineer | Architecture &amp; MedTech Systems" />
   <meta property="og:description" content="Software engineer with industry experience since 2020, mainly in C++ and embedded Linux, from prosthetics R&amp;D at a medical-device manufacturer to measurement instruments. CV in English and French." />
   <meta property="og:url" content="https://marionholvoet.github.io/CV/" />
   <meta property="og:locale" content="en_US" />
@@ -469,11 +469,17 @@
     }
 
     /* ── Print styles ───────────────────────────────────────────────── */
-    @page { size: A4; margin: 1.5cm 1.2cm 1.5cm 1.2cm; }
+    @page { size: A4; margin: 1.2cm; }
     @media print {
       body { background: #fff; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
       .page { box-shadow: none; max-width: 100%; }
       .lang-toggle, #inapp-banner { display: none !important; }
+      /* Slightly denser than on screen so the longer French text also fits on two A4 pages */
+      .left-col, .right-col { padding-bottom: 0; }
+      .exp-entry, .edu-entry, .cert-right-entry { margin-bottom: 10px; }
+      .rsection { margin-top: 14px; }
+      /* A sidebar list moves to the next page whole, with its heading (break-after: avoid below) */
+      .contact-list, .lang-list, .skill-list { break-inside: avoid; page-break-inside: avoid; }
       a, a:visited {
         color: inherit !important;
         text-decoration: none !important;
@@ -510,8 +516,8 @@
         <h1>Marion Holvoet</h1>
         <div class="header-rule"></div>
         <span class="subtitle">
-          <span class="lang-en" lang="en">Software Engineer &nbsp;|&nbsp; MedTech Systems &amp; Architecture</span>
-          <span class="lang-fr" lang="fr">Ingénieure logiciel &nbsp;|&nbsp; Systèmes MedTech &amp; architecture</span>
+          <span class="lang-en" lang="en">Software Engineer &nbsp;|&nbsp; Architecture &amp; MedTech Systems</span>
+          <span class="lang-fr" lang="fr">Ingénieure logiciel &nbsp;|&nbsp; Architecture &amp; systèmes MedTech</span>
         </span>
       </div>
     </div>

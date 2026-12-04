@@ -344,7 +344,7 @@ def company_html(raw: str) -> str:
 
 FR = {
     # header
-    "subtitle": "Ingénieure logiciel &nbsp;|&nbsp; Systèmes MedTech &amp; architecture",
+    "subtitle": "Ingénieure logiciel &nbsp;|&nbsp; Architecture &amp; systèmes MedTech",
     # left column section titles
     "Profile":        "Profil",
     "Contact":        "Contact",
@@ -1322,11 +1322,17 @@ def render_html(data: dict) -> str:
     }}
 
     /* ── Print styles ───────────────────────────────────────────────── */
-    @page {{ size: A4; margin: 1.5cm 1.2cm 1.5cm 1.2cm; }}
+    @page {{ size: A4; margin: 1.2cm; }}
     @media print {{
       body {{ background: #fff; print-color-adjust: exact; -webkit-print-color-adjust: exact; }}
       .page {{ box-shadow: none; max-width: 100%; }}
       .lang-toggle, #inapp-banner {{ display: none !important; }}
+      /* Slightly denser than on screen so the longer French text also fits on two A4 pages */
+      .left-col, .right-col {{ padding-bottom: 0; }}
+      .exp-entry, .edu-entry, .cert-right-entry {{ margin-bottom: 10px; }}
+      .rsection {{ margin-top: 14px; }}
+      /* A sidebar list moves to the next page whole, with its heading (break-after: avoid below) */
+      .contact-list, .lang-list, .skill-list {{ break-inside: avoid; page-break-inside: avoid; }}
       a, a:visited {{
         color: inherit !important;
         text-decoration: none !important;
