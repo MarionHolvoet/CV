@@ -67,12 +67,22 @@ jobs:
         run: |
           python -m pip install requests pytest
 
-      - name: Run all Python tests (including CLI, edge, render, auto_translate, static)
+      # Go is needed by the static-file test, which starts the Go server
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.25.6'
+
+      - name: Pre-build Go server (warms the build cache for the static-file test)
         run: |
-          coverage run -m pytest tests || echo 'No Python tests found.'
+          go build -o /dev/null .
+
+      # test_tex_watch_cli.py runs the real CLI, which calls Google Translate: skipped in CI
+      - name: Run Python tests (edge, render, auto_translate, static)
+        run: |
+          coverage run -m pytest tests --ignore=tests/test_tex_watch_cli.py
           coverage report
           coverage xml
-        continue-on-error: true
 
       - name: Upload Python coverage report
         uses: actions/upload-artifact@v4
@@ -80,16 +90,10 @@ jobs:
           name: python-coverage-xml
           path: coverage.xml
 
-      - name: Set up Go
-        uses: actions/setup-go@v5
-        with:
-          go-version: '1.25.6'
-
       - name: Run Go tests with coverage
         run: |
-          if ls *.go 1> /dev/null 2>&1; then go test -coverprofile=coverage.out ./... || echo 'No Go tests found.'; fi
+          go test -coverprofile=coverage.out ./...
           go tool cover -func=coverage.out
-        continue-on-error: true
 
       - name: Upload Go coverage report
         uses: actions/upload-artifact@v4
@@ -110,4 +114,5 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./
           publish_branch: gh-pages
-          keep_files: true
+          # One fresh commit per deploy: files removed from main disappear from gh-pages
+          force_orphan: true

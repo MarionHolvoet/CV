@@ -18,7 +18,7 @@ Single-file bilingual CV (English / French) generated from a LaTeX source.
 | `tex_watch.py` | Converts the TeX source to `index.html` automatically on save |
 | `index.html` | Generated HTML — do not edit by hand |
 | `main.go` | Minimal Go web server for self-hosted deployment |
-| `scripts/pre-push` | Git pre-push hook — auto-translates and regenerates `index.html` before every push |
+| `scripts/pre-commit` | Optional Git pre-commit hook — auto-translates missing FR entries and regenerates `index.html` before each commit |
 | `scripts/auto_translate.py` | Google Translate integration — syncs FR translations into `tex_watch.py` |
 | `scripts/run_server.sh` | Restart loop for self-hosted deployment (pull → build → run) |
 | `go.mod` | Go module file — required for `go build` |
@@ -48,27 +48,29 @@ pip install watchdog
 
 ## Git hooks
 
-A `pre-push` hook is provided in `scripts/` that automatically:
-1. Runs `auto_translate.py` to sync any new/changed English bullets to French via Google Translate (free, no API key)
+An optional `pre-commit` hook is provided in `scripts/`. Before each commit it:
+1. Runs `tex_watch.py --translate`, which sends new or changed English strings to Google Translate and writes the French into `tex_watch.py`
 2. Regenerates `index.html` from the TeX source
-3. Commits any updated files before the push
+3. Stages the updated files into the same commit
+
+Machine translation is a first draft: review the French it writes before pushing. Without the hook, run `python tex_watch.py --once` yourself before committing.
 
 **Install (Linux / macOS / Git Bash on Windows):**
 ```bash
-cp scripts/pre-push .git/hooks/pre-push
-chmod +x .git/hooks/pre-push
+cp scripts/pre-commit .git/hooks/pre-commit
+chmod +x .git/hooks/pre-commit
 ```
 
 **Install (PowerShell on Windows):**
 ```powershell
-Copy-Item scripts/pre-push .git/hooks/pre-push
+Copy-Item scripts/pre-commit .git/hooks/pre-commit
 ```
 
 ---
 
 ## Auto-translation (Google Translate)
 
-French translations are stored directly in `tex_watch.py` and kept in sync automatically. Every time you save the TeX file (watch mode), run `--once`, or push, the translator checks each English bullet against the current FR strings in `tex_watch.py` and retranslates any that are new or changed.
+French translations are stored directly in `tex_watch.py` and kept in sync automatically. Every time you save the TeX file (watch mode), run `--once`, or commit with the pre-commit hook installed, the translator checks each English bullet against the current FR strings in `tex_watch.py` and retranslates any that are new or changed.
 
 Translation is powered by **Google Translate** via the `deep-translator` Python library — free, no account or API key required:
 
@@ -157,12 +159,13 @@ The `tests/` directory contains Python and Go tests covering:
 - **Static file serving:** Ensures the Go server serves files (e.g. profile photo)
 - **Go server:** HTTP handler, signature validation, and webhook logic
 
-Tests are run automatically in CI (see `.github/workflows/ci.yml`).
+Tests run automatically in CI (see `.github/workflows/ci.yml`); a failing test stops the deployment.
+`tests/test_tex_watch_cli.py` runs the real CLI, which calls Google Translate and rewrites the French strings in `tex_watch.py`, so CI skips it.
 
-**Run all Python tests locally:**
+**Run the Python tests locally:**
 ```bash
 pip install pytest requests coverage
-coverage run -m pytest tests
+coverage run -m pytest tests --ignore=tests/test_tex_watch_cli.py
 coverage report
 ```
 

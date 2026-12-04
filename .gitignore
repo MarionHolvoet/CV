@@ -3,3 +3,8 @@ __pycache__/*
 */__pycache__/*
 *.exe
 .translation_cache.json
+# Build and coverage outputs
+/main
+.coverage
+coverage.out
+coverage.xml
