@@ -53,8 +53,8 @@ def tex_to_html_inline(s: str) -> str:
     s = s.replace("\\,", "\u202f")   # narrow no-break space
     s = s.replace("\\;", " ")
     s = s.replace("\\!", "")
+    s = s.replace("---", "—")   # em dash first: "--" would otherwise eat its first two hyphens
     s = s.replace("--", "–")
-    s = s.replace("---", "—")
     s = s.replace("~", "\u00a0")
     # Strip leftover lone backslash commands
     s = re.sub(r"\\[a-zA-Z]+\*?\s*", "", s)
@@ -182,8 +182,7 @@ def _parse_left(text: str) -> dict:
         "profile":       "",
         "contact":       [],   # list of (icon_hint, display, href_or_None)
         "languages":     [],   # list of (name, level)
-        "cert_sidebar":  {},   # {title, title_href, sub, sub_href, date}
-        "cert_extra":    [],   # list of {title, sub, date} from \lcertitem
+        "certs":         [],   # list of {title, sub, date, items} from \lcertitem
         "skills":        [],   # list of str
         "traits":        [],   # list of str
     }
@@ -225,26 +224,8 @@ def _parse_left(text: str) -> dict:
     for m in re.finditer(r"\\langitem\{([^}]+)\}\{([^}]+)\}", text):
         result["languages"].append((m.group(1).strip(), m.group(2).strip()))
 
-    # Certifications sidebar
-    # Brace-aware title: \textbf{iSAQB\textregistered{} CPSA-F} contains a nested {}
-    cert_sec     = text.find("\\lsection{Certifications}")
-    cert_tb      = text.find("\\textbf", cert_sec) if cert_sec != -1 else -1
-    cert_date_m  = re.search(r"\\textit\{Issued:\s*([^}]+)\}",    text)
-    cert_sub_m   = re.search(r"\\color\{muted\}(.*?)\\textit",     text, re.DOTALL)
-    cert_title   = strip_tex(extract_args(text[cert_tb + len("\\textbf"):], 1)[0][0]) if cert_tb != -1 else ""
-    cert_date    = cert_date_m.group(1).strip()      if cert_date_m  else ""
-    cert_sub_raw = cert_sub_m.group(1)               if cert_sub_m   else ""
-    cert_sub_raw = re.sub(r"\\\\", "<br/>", cert_sub_raw)
-    cert_sub_raw = re.sub(r"\[\d+pt\]", "", cert_sub_raw)
-    cert_sub     = strip_tex(cert_sub_raw).strip()
-    result["cert_sidebar"] = {
-        "title":      cert_title,
-        "title_href": "https://certificates.future-network-cert.com/56605bf8-3f87-4795-b6a8-a35f88ad6722#acc.14ITxLiW",
-        "sub":        cert_sub,
-        "sub_href":   "https://www.isaqb.org/certifications/cpsa-certifications/cpsa-foundation-level/",
-        "date":       cert_date,
-    }
-    result["cert_extra"] = _parse_cert_macro(text, "lcertitem")
+    # Certifications sidebar: every entry is a \lcertitem (links: CERT_URLS / CERT_SUB_URLS)
+    result["certs"] = _parse_cert_macro(text, "lcertitem")
 
     # Skills
     skills_start = text.find("\\lsection{Key Skills}")
@@ -267,8 +248,7 @@ def _parse_right(text: str) -> dict:
     result = {
         "experience":    [],   # list of exp dicts
         "education":     [],   # list of edu dicts
-        "cert_bullets":  [],   # list of str
-        "cert_entries":  [],   # list of {title, sub, date} from \certentry
+        "certs":         [],   # list of {title, sub, date, items} from \certentry
     }
 
     # Experience entries
@@ -303,20 +283,26 @@ def _parse_right(text: str) -> dict:
         desc    = strip_tex(args[3])
         result["education"].append({"degree": degree, "institution": inst, "year": year, "desc": desc})
 
-    # Certification bullets (right column)
-    cert_block_m = re.search(r"\\rsection\{Certifications\}(.*?)\\rsection\{Hobbies\}", text, re.DOTALL)
-    if cert_block_m:
-        cert_block = cert_block_m.group(1)
-        # iSAQB bullets only: \certentry items (after it) are parsed by _parse_cert_macro below
-        cert_block = cert_block.split("\\certentry")[0]
-        result["cert_bullets"] = [
-            strip_tex(i.strip())
-            for i in re.findall(r"\\item\s+(.*?)(?=\\item|\}|$)", cert_block, re.DOTALL)
-            if i.strip()
-        ]
-    result["cert_entries"] = _parse_cert_macro(text, "certentry", 4)
+    # Certifications (right column): every entry is a \certentry
+    result["certs"] = _parse_cert_macro(text, "certentry", 4)
 
     return result
+
+
+def exp_fr_keys(experience: list[dict]) -> list[str]:
+    """Key of each experience entry's French bullets in FR["exp_items_fr"] (and FR["fr_src"]).
+    Shared by render_html and scripts/auto_translate.py so both pair the same lists."""
+    keys, n_ottobock = [], 0
+    for exp in experience:
+        name = exp["company"].split(" | ")[0].strip()
+        if "Ottobock" in name:
+            n_ottobock += 1
+            keys.append(f"Ottobock_{n_ottobock}")
+        elif "Inria" in name or "INRIA" in name or "LIRMM" in name:
+            keys.append("Inria")
+        else:
+            keys.append(name)
+    return keys
 
 # ─── Company / institution URL map ───────────────────────────────────────────
 
@@ -324,14 +310,26 @@ COMPANY_URLS = {
     "Metrolab Technology SA": "https://www.metrolab.com",
     "Spacetek Technology AG":  "https://www.spacetek.ch",
     "Ottobock":                "https://www.ottobock.com",
-    "INRIA":                   "https://www.inria.fr",
+    "Inria":                   "https://www.inria.fr",
     "LIRMM":                   "https://www.lirmm.fr",
     "Montpellier University":  "https://www.umontpellier.fr",
 }
 
-# Credential links for additional certifications (\lcertitem / \certentry), keyed by title
+# Public address of the deployed page (canonical URL and Open Graph og:url)
+SITE_URL = "https://marionholvoet.github.io/CV/"
+
+# Certification links (\lcertitem / \certentry), keyed by title: the credential itself
+_ISAQB_CERT = "https://certificates.future-network-cert.com/56605bf8-3f87-4795-b6a8-a35f88ad6722#acc.14ITxLiW"
 CERT_URLS = {
+    "iSAQB® CPSA-F": _ISAQB_CERT,
+    "iSAQB® Certified Professional for Software Architecture": _ISAQB_CERT,
     "Negotiation Fundamentals": "https://certificates.insead.edu/4696f5c6-5ea6-468b-b1f7-b464df30713d#acc.4ZvbnVOj",
+}
+# ... and the page describing the certification, linked from the sub-line, keyed by title
+_ISAQB_LEVEL = "https://www.isaqb.org/certifications/cpsa-certifications/cpsa-foundation-level/"
+CERT_SUB_URLS = {
+    "iSAQB® CPSA-F": _ISAQB_LEVEL,
+    "iSAQB® Certified Professional for Software Architecture": _ISAQB_LEVEL,
 }
 
 def company_html(raw: str) -> str:
@@ -346,38 +344,38 @@ def company_html(raw: str) -> str:
 
 FR = {
     # header
-    "subtitle": "Ingénieure Logiciel &nbsp;|&nbsp; Systèmes MedTech &amp; Architecture",
+    "subtitle": "Ingénieure logiciel &nbsp;|&nbsp; Systèmes MedTech &amp; architecture",
     # left column section titles
     "Profile":        "Profil",
     "Contact":        "Contact",
     "Languages":      "Langues",
     "Certifications": "Certifications",
-    "Key Skills":     "Compétences Clés",
-    "Personal Traits":"Qualités Personnelles",
-    # profile paragraph
+    "Key Skills":     "Compétences clés",
+    "Personal Traits":"Qualités personnelles",
+    # profile paragraph (hand-maintained; French spaces before ":" and ";" are added by render_html)
     "profile": (
-        "Ingénieure logiciel spécialisée dans les systèmes embarqués et backend, avec un Master en "
-        "Ingénierie des Dispositifs Médicaux et la certification iSAQB&nbsp;CPSA-F. Axée sur l'architecture "
-        "logicielle, la conception système, la sécurité produit et le développement rigoureux dans des "
-        "environnements à exigences qualité élevées. Expérimentée dans le pilotage d'agents IA de "
+        "Ingénieure logiciel forte d'une expérience industrielle acquise depuis 2020, principalement "
+        "en C++ et en Linux embarqué, de la R&amp;D de prothèses chez un fabricant de dispositifs "
+        "médicaux aux instruments de mesure. A dirigé la préparation d'un produit au règlement européen "
+        "sur la cyberrésilience (CRA) : SBOM, triage des vulnérabilités, mises à jour signées. Master en "
+        "ingénierie des dispositifs médicaux ; certifiée iSAQB&nbsp;CPSA-F en architecture logicielle ; "
+        "anglais et français langues maternelles. Expérimentée dans le pilotage d'agents IA de "
         "développement sous contrôle humain : décisions de conception, revues de code multi-agents, "
-        "validation sur cible et approbation des versions.<br/><br/>"
+        "validation sur cible et approbation des versions."
     ),
     # language names / levels
     "English": "Anglais",  "French": "Français",  "German": "Allemand",
-    "Native":  "Natif",
-    # cert sidebar
-    "cert_sub_fr": "Professionnelle Certifiée<br/>en Architecture Logicielle<br/>Niveau Fondation",
-    "cert_date_fr": "Délivré : Septembre 2024",
-    # skills / traits (order-matched to EN list)
+    "Native (bilingual)": "Langue maternelle (bilingue)",
+    "Basic (A2)":         "Notions (A2)",
+    # skills / traits (order-matched to EN list; FR["fr_src"] records the English each one translates)
     "skills_fr": [
-        "C++ | Go | Python | OOP",
+        "C++ | Go | Python | POO",
         "Architecture logicielle | arc42",
-        "Conception du système | UML",
-        "Embedded Linux",
+        "Conception système | UML",
+        "Linux embarqué",
         "CMake | Git | Docker",
         "Yocto | RAUC | Mender",
-        "REST API | HTTPS",
+        "API REST | HTTPS",
         "SCPI | VXI-11",
         "GoogleTest | Pytest | CI/CD",
         "Analyse statique | Sanitizers | Couverture de code",
@@ -395,10 +393,10 @@ FR = {
     ],
     # right column: experience titles (EN → FR)
     "exp_titles": {
-        "Software Engineer":          "Ingénieure Logiciel",
-        "Research Engineer":          "Ingénieure de Recherche",
-        "Software Engineering Intern":"Stagiaire Ingénierie Logiciel",
-        "Research Intern":            "Stagiaire Chercheuse",
+        "Software Engineer":          "Ingénieure logiciel",
+        "Research Engineer":          "Ingénieure de recherche",
+        "Software Engineering Intern":"Stagiaire en ingénierie logicielle",
+        "Research Intern":            "Stagiaire de recherche",
     },
     # experience company locations
     "Switzerland": "Suisse",
@@ -421,11 +419,11 @@ FR = {
     # full bullet FR translations (list-index matched per company)
     "exp_items_fr": {
         "Metrolab Technology SA": [
-            "Conception et réalisation de la couche de contrôle C++ d'un magnétomètre optique quantique (orchestration des mesures, politiques de sécurité laser, API REST/SSE, découverte de services Avahi, concurrence sans verrou) et de son architecture de test indépendante du matériel (émulation déterministe du micrologiciel, tests de bout en bout, CI/CD).",
+            "Conception et réalisation de la couche de contrôle C++ d'un magnétomètre optique quantique (orchestration des mesures, politiques de sécurité laser, API REST/SSE, découverte de services Avahi, programmation concurrente sans verrou) et de son architecture de test indépendante du matériel (émulation déterministe du micrologiciel, tests de bout en bout, CI/CD).",
             "Développement de la plateforme Linux embarquée (Yocto) d'un teslamètre RMN jusqu'à sa première version officielle : mises à jour A/B avec RAUC et rollback ; optimisation des temps de démarrage et d'extinction. Responsable de la décision de mise en production (go/no-go).",
             "Pilotage de la préparation du teslamètre RMN au règlement européen sur la cyberrésilience (Cyber Resilience Act, CRA) : évaluation des risques de cybersécurité, SBOM CycloneDX générés par le build, triage des vulnérabilités, paquets de mise à jour système signés (autorité de certification interne, clé de signature sur jeton matériel) et accès SSH par clé uniquement.",
             "Rédaction de la documentation d'architecture arc42 d'une nouvelle plateforme pour les futurs instruments, avec définition de ses décisions d'architecture, du périmètre du système, des stratégies d'évolutivité et des modèles UML de conception.",
-            "Développement d'une application tactile Qt 6 : concurrence, politique de verrouillage multi-clients et tests automatisés de toutes les commandes SCPI.",
+            "Développement d'une application tactile Qt 6 : gestion de la concurrence, politique de verrouillage multi-clients et tests automatisés de toutes les commandes SCPI.",
             "Implémentation de traitements du signal en C++ (Boost, Eigen) ; extension d'une application C++/Qt multiplateforme (Linux, Windows, macOS sur ARM et x86).",
             "Conception de pipelines GitLab CI/CD et d'environnements de build Docker à partir des chaînes d'outils du SDK Yocto ; administration de GitLab.",
         ],
@@ -437,20 +435,20 @@ FR = {
             "Ajout de tests automatisés (GoogleTest, Pytest) ; maintenance des pipelines GitLab CI/CD.",
         ],
         "Ottobock_1": [
-            "Contrôle moteur en boucle fermée pour prothèses haut de gamme en C++, Python et Node.js.",
-            "Acquisition de données sur un réseau de capteurs (température, pression, courant via Modbus et I<sup>2</sup>C) avec analyse basée sur le machine learning.",
+            "Développement de la commande en boucle fermée des moteurs de prothèses haut de gamme (C++, Python, Node.js).",
+            "Mise en place de l'acquisition de données d'un réseau de capteurs (température, pression et courant via Modbus et I<sup>2</sup>C), avec analyse par apprentissage automatique (machine learning).",
         ],
         "Ottobock_2": [
-            "Interface graphique Python pour une imprimante 3D à grande échelle : calibrage de l'extrusion, surveillance du capteur de pression et contrôle du moteur pas à pas via Bluetooth vers un microcontrôleur ARM M4 (C++).",
+            "Réalisation d'une interface graphique Python pour une imprimante 3D grand format : calibrage de l'extrusion, surveillance du capteur de pression et commande du moteur pas à pas via Bluetooth vers un microcontrôleur ARM&#8239;M4 (C++).",
         ],
-        "INRIA": [
-            "Application smartwatch portable (Tizen) pour l'acquisition de données. Quantification et analyse des tremblements liés à la maladie de Parkinson.",
+        "Inria": [
+            "Développement d'une application pour montre connectée (Tizen) dédiée à l'acquisition de données ; quantification et analyse du tremblement parkinsonien.",
         ],
     },
     # education degree FR
     "edu_degrees_fr": {
-        "M.Eng. Biomedical / Medical Device Engineering": "M.Eng. Biomédical / Ingénierie des Dispositifs Médicaux",
-        "B.Sc. Electronic Engineering": "Licence Génie Électronique",
+        "M.Eng. Biomedical / Medical Device Engineering": "M.Eng. Génie biomédical / Ingénierie des dispositifs médicaux",
+        "B.Sc. Electronic Engineering": "Licence en génie électronique",
         "Scientific Baccalaureate":     "Baccalauréat Scientifique",
     },
     "edu_institutions_fr": {
@@ -458,33 +456,25 @@ FR = {
     },
     "edu_descs_fr": {
         "M.Eng. Biomedical / Medical Device Engineering": (
-            "Master of Engineering en Ingénierie des Dispositifs Médicaux — Sciences Numériques pour la Santé. "
-            "Spécialisation en Ingénierie des Dispositifs de Santé."
+            "Master of Engineering en ingénierie des dispositifs médicaux – Sciences numériques pour la santé. "
+            "Spécialisation en ingénierie des dispositifs de santé."
         ),
         "B.Sc. Electronic Engineering": (
-            "Licence en Génie Électronique. Projet de fin d'études : robot araignée contrôlé par STM32 "
+            "Licence en génie électronique. Projet de fin d'études : robot araignée piloté par STM32 "
             "(mécanique, électronique et firmware)."
         ),
         "Scientific Baccalaureate": "Spécialité Physique et Chimie.",
     },
     # right column section titles
-    "Professional Experience": "Expérience Professionnelle",
+    "Professional Experience": "Expérience professionnelle",
     "Education":               "Formation",
-    # cert right column
-    "cert_right_title_fr": "iSAQB® Professionnelle Certifiée en Architecture Logicielle",
-    "cert_right_sub_fr":   "Niveau Fondation (CPSA-F)",
-    "cert_right_date_fr":  "Septembre 2024",
-    "cert_bullets_fr": [
-        "Les bases de l'architecture logicielle et le rôle et les tâches des architectes logiciels",
-        "Les exigences d'architecture, les objectifs d'architecture et les objectifs de qualité non fonctionnels",
-        "Composants, blocs de construction, interfaces et dépendances",
-        "Préoccupations transversales et concepts techniques",
-        "Documentation et communication des architectures",
-    ],
-    # additional certifications (\lcertitem / \certentry): EN text → FR; EN is kept when absent
-    "cert_extra_fr": {
+    # certifications (\lcertitem / \certentry): EN text → FR; EN is kept when absent, so the
+    # credential names (iSAQB CPSA-F, Negotiation Fundamentals) stay in English on purpose.
+    # Dates are written for the date column; the sidebar puts them after "Obtenue en" in lower case.
+    "cert_fr": {
         "INSEAD<br/>Online microcredential": "INSEAD<br/>Microcertification en ligne",
         "INSEAD – Online microcredential":   "INSEAD – Microcertification en ligne",
+        "September 2024":                    "Septembre 2024",
         "November 2026":                     "Novembre 2026",
         "Core negotiation concepts across theoretical, cognitive, and strategic dimensions":
             "Concepts clés de la négociation : dimensions théoriques, cognitives et stratégiques",
@@ -499,13 +489,73 @@ FR = {
         "France (Geneva area)":                   "France (Grand Genève)",
         "Swiss G permit (cross-border commuter)": "Permis G (frontalier)",
     },
-    "hobbies_fr": "Escalade &nbsp;·&nbsp; Randonnée &nbsp;·&nbsp; Parapente &nbsp;·&nbsp; Ski / Snowboard &nbsp;·&nbsp; Batterie",
+    "hobbies_fr": "Escalade &nbsp;·&nbsp; Randonnée &nbsp;·&nbsp; Parapente &nbsp;·&nbsp; Ski / snowboard &nbsp;·&nbsp; Batterie",
     "Hobbies":    "Loisirs",
     "Other":      "Autres",
     "other_fr": (
         "<b>Nationalités :</b> France, Nouvelle-Zélande, États-Unis d'Amérique.<br/>"
         "<b>Permis :</b> Permis de conduire."
     ),
+    # in-app browser banner (PDF button inside LinkedIn and similar apps)
+    "banner_fr": ("Pour enregistrer en PDF, ouvrez cette page dans votre navigateur depuis le menu "
+                  "&#8943; de l'application, puis touchez de nouveau PDF."),
+    "banner_ok_fr": "Compris",
+    # Source hashes (scripts/auto_translate.cache_key of the English) of skills_fr, traits_fr
+    # and each exp_items_fr list, index-matched. auto_translate keeps a French entry while its
+    # hash matches the current English and retranslates it otherwise; after a hand-written
+    # French change for a changed English, run `python scripts/auto_translate.py --accept`.
+    # tests/test_fr_alignment.py fails when the English changed without its French.
+    "fr_src": {
+        "skills_fr": [
+            "f2e2261d720a0ae1",
+            "014ae4e76e2654d8",
+            "d1b97f071a302981",
+            "12fc0425c7c80511",
+            "f18391409aab1fa0",
+            "637d6046db6bcb04",
+            "2fba28fe726d711d",
+            "dce5fd1f212a2524",
+            "6256232b3b869663",
+            "9edc5b8983d4786b",
+            "55a9ae9b23fa23db",
+            "fa05a774ca0106f9",
+        ],
+        "traits_fr": [
+            "84c7dac160975aab",
+            "a50aba389ca3ff2f",
+            "b58bdc54161a20cc",
+            "2d451a0bef29cdcd",
+            "952348866dcf97ce",
+            "76c7d8bba560b5cc",
+            "92adccb743df5916",
+        ],
+        "Metrolab Technology SA": [
+            "19b6591fcc6f5237",
+            "0311df9a6f13b0dc",
+            "e5f23d69a4319f76",
+            "7417665c37854b8f",
+            "cd2b430be7be3266",
+            "e78d328313fed667",
+            "6ea9e35377ab0bd0",
+        ],
+        "Spacetek Technology AG": [
+            "fceab484153fce17",
+            "5f0acfb4327eda48",
+            "251d8d56260e52f0",
+            "dee0527add555ad5",
+            "20011966b1738136",
+        ],
+        "Ottobock_1": [
+            "53dcc829ad3ef768",
+            "6d71e24998c3804c",
+        ],
+        "Ottobock_2": [
+            "d61b88ef3ea14e7a",
+        ],
+        "Inria": [
+            "3ce93f352a3b5a07",
+        ],
+    },
 }
 
 # ─── HTML generation ─────────────────────────────────────────────────────────
@@ -517,23 +567,25 @@ def _bi(en: str, fr: str) -> str:
 def _section_title_left(en: str) -> str:
     fr = FR.get(en, en)
     if en == fr:
-        return f'<span class="lsection-title">{en}</span>'
-    return f'<span class="lsection-title">{_bi(en, fr)}</span>'
+        return f'<h2 class="lsection-title">{en}</h2>'
+    return f'<h2 class="lsection-title">{_bi(en, fr)}</h2>'
 
 def _section_title_right(en: str) -> str:
     fr = FR.get(en, en)
     if en == fr:
-        return f'<span class="rsection-title">{en}</span>'
+        return f'<h2 class="rsection-title">{en}</h2>'
     return (
         '<div class="rsection-head">'
         '<span class="rsection-bar"></span>'
-        f'<span class="rsection-title">{_bi(en, fr)}</span>'
+        f'<h2 class="rsection-title">{_bi(en, fr)}</h2>'
         '</div>'
     )
 
 
 def html_escape(s: str) -> str:
-    return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
+    """Escape for HTML text and attributes; an existing entity (&amp; from TeX \\&, &nbsp;) is kept."""
+    s = re.sub(r"&(?!#?\w+;)", "&amp;", s)
+    return s.replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
 
 def safe(s: str) -> str:
     """Escape plain text but preserve already-HTML content."""
@@ -551,6 +603,25 @@ def bullet_html(item_en: str, item_fr: str) -> str:
     )
 
 
+def tel_href(number: str) -> str:
+    """tel: URI for a displayed phone number: the national '(0)' is dropped, only '+' and digits kept."""
+    return "tel:" + re.sub(r"[^\d+]", "", number.replace("(0)", ""))
+
+
+def _french_spacing(text: str) -> str:
+    """French typography: no-break space before ':', narrow no-break space before ';', '!' and '?'."""
+    text = text.replace(" :", "&nbsp;:")
+    return re.sub(r" ([;!?])", r"&#8239;\1", text)
+
+
+def _finalize(html: str) -> str:
+    """Mark each language span with its lang attribute, then apply French spacing to the French
+    spans only (they contain no nested span; attributes and URLs have no space before ':')."""
+    html = re.sub(r'<span class="lang-(en|fr)">', r'<span class="lang-\1" lang="\1">', html)
+    return re.sub(r'(<span class="lang-fr" lang="fr">)(.*?)(</span>)',
+                  lambda m: m.group(1) + _french_spacing(m.group(2)) + m.group(3), html, flags=re.DOTALL)
+
+
 def render_html(data: dict) -> str:
     left  = data["left"]
     right = data["right"]
@@ -561,7 +632,7 @@ def render_html(data: dict) -> str:
         icon_cls = "contact-icon contact-icon-sm" if icon_hint == "permit" else "contact-icon"
         if icon_hint == "phone":
             icon = "&#9990;"
-            inner = safe(label)
+            inner = f'<a href="{tel_href(label)}">{safe(label)}</a>'
         elif icon_hint == "email":
             icon = "&#9993;"
             inner = f'<a href="{href}">{safe(label)}</a>'
@@ -575,7 +646,7 @@ def render_html(data: dict) -> str:
             inner = f'<a href="{href}" target="_blank" rel="noopener">{safe(label)}</a>'
         contact_items.append(
             f'        <li>\n'
-            f'          <span class="{icon_cls}">{icon}</span>\n'
+            f'          <span class="{icon_cls}" aria-hidden="true">{icon}</span>\n'
             f'          {inner}\n'
             f'        </li>'
         )
@@ -607,82 +678,50 @@ def render_html(data: dict) -> str:
         rows = []
         for i, en in enumerate(items_en):
             fr = items_fr[i] if i < len(items_fr) else en
+            bullet = '<span class="skill-bullet" aria-hidden="true">&#9632;</span>'
             if en == fr:
-                rows.append(f'        <li><span class="skill-bullet">&#9632;</span>{safe(en)}</li>')
+                rows.append(f'        <li>{bullet}{safe(en)}</li>')
             else:
-                rows.append(f'        <li><span class="skill-bullet">&#9632;</span>{_bi(safe(en), safe(fr))}</li>')
+                rows.append(f'        <li>{bullet}{_bi(safe(en), safe(fr))}</li>')
         return "\n".join(rows)
 
     skills_html = skill_items_html(left["skills"], FR["skills_fr"])
     traits_html = skill_items_html(left["traits"], FR["traits_fr"])
 
-    # ── Cert sidebar ──────────────────────────────────────────────────────────
-    cs = left["cert_sidebar"]
-    cert_sidebar_html = (
-        f'      <div class="cert-sidebar">\n'
-        f'        <div class="cert-title"><a href="{cs["title_href"]}" target="_blank" rel="noopener">{safe(cs["title"])}</a></div>\n'
-        f'        <div class="cert-sub">\n'
-        f'          <a href="{cs["sub_href"]}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;border-bottom:1px dotted var(--muted);">\n'
-        f'          <span class="lang-en">Certified Professional for<br/>\n'
-        f'          Software Architecture<br/>\n'
-        f'          Foundation Level</span>\n'
-        f'          <span class="lang-fr">{FR["cert_sub_fr"]}</span>\n'
-        f'          </a>\n'
-        f'        </div>\n'
-        f'        <div class="cert-date" style="margin-top:4px;">\n'
-        f'          <span class="lang-en">Issued: {safe(cs["date"])}</span>\n'
-        f'          <span class="lang-fr">{FR["cert_date_fr"]}</span>\n'
-        f'        </div>\n'
-        f'      </div>'
-    )
-    # Additional certifications (\lcertitem in the TeX): same markup as the iSAQB block
-    cert_fr = FR.get("cert_extra_fr", {})
-    for c in left.get("cert_extra", []):
-        url = CERT_URLS.get(c["title"])
-        title_html = f'<a href="{url}" target="_blank" rel="noopener">{c["title"]}</a>' if url else c["title"]
-        cert_sidebar_html += (
-            f'\n      <div class="cert-sidebar">\n'
-            f'        <div class="cert-title">{title_html}</div>\n'
+    # ── Cert sidebar (\lcertitem in the TeX) ──────────────────────────────────
+    cert_fr = FR.get("cert_fr", {})
+
+    def link(url, inner):
+        return f'<a href="{url}" target="_blank" rel="noopener">{inner}</a>' if url else inner
+
+    sidebar_parts = []
+    for c in left.get("certs", []):
+        sub_url = CERT_SUB_URLS.get(c["title"])
+        date_fr = cert_fr.get(c["date"])                     # "Septembre 2024" → "Obtenue en septembre 2024"
+        date_fr = date_fr[:1].lower() + date_fr[1:] if date_fr else c["date"]
+        sidebar_parts.append(
+            f'      <div class="cert-sidebar">\n'
+            f'        <h3 class="cert-title">{link(CERT_URLS.get(c["title"]), c["title"])}</h3>\n'
             f'        <div class="cert-sub">\n'
-            f'          <span class="lang-en">{c["sub"]}</span>\n'
-            f'          <span class="lang-fr">{cert_fr.get(c["sub"], c["sub"])}</span>\n'
+            f'          {link(sub_url, _bi(c["sub"], cert_fr.get(c["sub"], c["sub"])))}\n'
             f'        </div>\n'
-            f'        <div class="cert-date" style="margin-top:4px;">\n'
+            f'        <div class="cert-date">\n'
             f'          <span class="lang-en">Issued: {c["date"]}</span>\n'
-            f'          <span class="lang-fr">Délivré : {cert_fr.get(c["date"], c["date"])}</span>\n'
+            f'          <span class="lang-fr">Obtenue en {date_fr}</span>\n'
             f'        </div>\n'
             f'      </div>'
         )
+    cert_sidebar_html = "\n".join(sidebar_parts)
 
     # ── Experience entries ────────────────────────────────────────────────────
-    ottobock_idx = 0
     exp_html_parts = []
-    for exp in right["experience"]:
+    for exp, fr_key in zip(right["experience"], exp_fr_keys(right["experience"])):
         title_en  = exp["title"]
         title_fr  = FR["exp_titles"].get(title_en, title_en)
         dates_en  = exp["dates"]
         dates_fr  = FR["exp_dates"].get(dates_en, dates_en)
         company   = exp["company"]
-        # Strip country from company string for the lookup key
-        company_key = company.split(" | ")[0].strip()
-
-        # Pick FR bullets
-        if "Metrolab" in company:
-            fr_bullets = FR["exp_items_fr"]["Metrolab Technology SA"]
-        elif "Spacetek" in company:
-            fr_bullets = FR["exp_items_fr"]["Spacetek Technology AG"]
-        elif "INRIA" in company or "LIRMM" in company:
-            fr_bullets = FR["exp_items_fr"]["INRIA"]
-        elif "Ottobock" in company:
-            ottobock_idx += 1
-            fr_bullets = FR["exp_items_fr"][f"Ottobock_{ottobock_idx}"]
-        else:
-            fr_bullets = []
-
-        # Translate country in company string
-        company_display = company
-        for en_loc, fr_loc in [("Switzerland", FR["Switzerland"]), ("Germany", FR["Germany"])]:
-            company_display = company_display  # keep en for HTML, use FR span
+        fr_bullets = FR["exp_items_fr"].get(fr_key, [])
 
         # Build bilingual company line
         for en_loc, fr_loc in [("Switzerland", FR["Switzerland"]), ("Germany", FR["Germany"]), ("France", "France")]:
@@ -709,9 +748,9 @@ def render_html(data: dict) -> str:
         exp_html_parts.append(textwrap.dedent(f"""\
       <div class="exp-entry">
         <div class="exp-header">
-          <span class="exp-title">
+          <h3 class="exp-title">
             {_bi(title_en, title_fr)}
-          </span>
+          </h3>
           <span class="exp-dates">
             {_bi(dates_en, dates_fr)}
           </span>
@@ -743,9 +782,9 @@ def render_html(data: dict) -> str:
         edu_html_parts.append(textwrap.dedent(f"""\
       <div class="edu-entry">
         <div class="edu-header">
-          <span class="edu-degree">
+          <h3 class="edu-degree">
             {_bi(degree_en, degree_fr)}
-          </span>
+          </h3>
           <span class="edu-year">{year}</span>
         </div>
         <div class="edu-institution">{_bi(inst_en_html + inst_loc_html, inst_fr_html + inst_loc_html)}</div>
@@ -756,56 +795,29 @@ def render_html(data: dict) -> str:
 
     edu_html = "\n\n      ".join(edu_html_parts)
 
-    # ── Cert right column ─────────────────────────────────────────────────────
-    cert_bullets_en = right["cert_bullets"]
-    cert_bullets_fr = FR["cert_bullets_fr"]
-    cert_bullets_html = "\n".join(
-        bullet_html(safe(en), fr)
-        for en, fr in zip(cert_bullets_en, cert_bullets_fr + [""] * len(cert_bullets_en))
-        if en
-    )
-    cert_right_html = textwrap.dedent(f"""\
-      <div class="cert-right-entry">
-        <div class="cert-right-header">
-          <span class="cert-right-title">
-            <span class="lang-en"><a href="https://certificates.future-network-cert.com/56605bf8-3f87-4795-b6a8-a35f88ad6722#acc.14ITxLiW" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;">iSAQB&reg; Certified Professional for Software Architecture</a></span>
-            <span class="lang-fr"><a href="https://certificates.future-network-cert.com/56605bf8-3f87-4795-b6a8-a35f88ad6722#acc.14ITxLiW" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;">{FR["cert_right_title_fr"]}</a></span>
-          </span>
-          <span class="cert-right-date">
-            <span class="lang-en">September 2024</span><span class="lang-fr">{FR["cert_right_date_fr"]}</span>
-          </span>
-        </div>
-        <div class="cert-right-sub">
-          <a href="https://www.isaqb.org/certifications/cpsa-certifications/cpsa-foundation-level/" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;border-bottom:1px dotted var(--muted);"><span class="lang-en">Foundation Level (CPSA-F)</span><span class="lang-fr">{FR["cert_right_sub_fr"]}</span></a>
-        </div>
-        <ul class="cert-right-desc">
-{cert_bullets_html}
-        </ul>
-      </div>""")
-    # Additional certifications (\certentry in the TeX): same markup as the iSAQB entry
-    for c in right.get("cert_entries", []):
-        url = CERT_URLS.get(c["title"])
-        a_open  = (f'<a href="{url}" target="_blank" rel="noopener" '
-                   f'style="color:inherit;text-decoration:none;">') if url else ""
-        a_close = "</a>" if url else ""
+    # ── Cert right column (\certentry in the TeX) ─────────────────────────────
+    cert_right_parts = []
+    for c in right.get("certs", []):
         items_html = "\n".join(bullet_html(i, cert_fr.get(i, i)) for i in c.get("items", []))
         desc_html = (f'\n        <ul class="cert-right-desc">\n{items_html}\n        </ul>'
                      if items_html else "")
-        cert_right_html += textwrap.dedent(f"""
-
+        title_html = link(CERT_URLS.get(c["title"]), _bi(c["title"], cert_fr.get(c["title"], c["title"])))
+        sub_html = link(CERT_SUB_URLS.get(c["title"]), _bi(c["sub"], cert_fr.get(c["sub"], c["sub"])))
+        cert_right_parts.append(textwrap.dedent(f"""\
       <div class="cert-right-entry">
         <div class="cert-right-header">
-          <span class="cert-right-title">
-            <span class="lang-en">{a_open}{c["title"]}{a_close}</span><span class="lang-fr">{a_open}{cert_fr.get(c["title"], c["title"])}{a_close}</span>
-          </span>
+          <h3 class="cert-right-title">
+            {title_html}
+          </h3>
           <span class="cert-right-date">
-            <span class="lang-en">{c["date"]}</span><span class="lang-fr">{cert_fr.get(c["date"], c["date"])}</span>
+            {_bi(c["date"], cert_fr.get(c["date"], c["date"]))}
           </span>
         </div>
         <div class="cert-right-sub">
-          <span class="lang-en">{c["sub"]}</span><span class="lang-fr">{cert_fr.get(c["sub"], c["sub"])}</span>
+          {sub_html}
         </div>{desc_html}
-      </div>""")
+      </div>"""))
+    cert_right_html = "\n\n      ".join(cert_right_parts)
 
     # ── Hobbies ───────────────────────────────────────────────────────────────
     hobbies_en  = data["hobbies"].replace("·", "&middot;")
@@ -822,21 +834,44 @@ def render_html(data: dict) -> str:
     subtitle_en = _sub.replace("&", "&amp;").replace("|", "&nbsp;|&nbsp;")
     subtitle_fr = FR["subtitle"]
 
+    # ── Head metadata (search results, link previews, printed PDF file name) ──
+    name = data["name"]
+    page_title = html_escape(f"{name} – {_sub}")
+    profile_text = re.sub(r"<[^>]+>", " ", left["profile"])
+    first_sentence = re.match(r"(.*?\.)(?:\s|$)", profile_text + " ")
+    description = html_escape(" ".join(((first_sentence.group(1) if first_sentence else profile_text)
+                                        + " CV in English and French.").split()))
+    initials = "".join(w[0] for w in name.split() if w)
+    favicon = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E"
+               "%3Ccircle cx='32' cy='32' r='32' fill='%2312343B'/%3E"
+               "%3Ctext x='32' y='42' font-family='Helvetica,Arial,sans-serif' font-size='26' "
+               f"font-weight='700' fill='%237DC8C2' text-anchor='middle'%3E{initials}%3C/text%3E%3C/svg%3E")
+    print_name = "_".join(name.split()) + "_CV"
+
     # ══════════════════════════════════════════════════════════════════════════
     # Full HTML document
     # ══════════════════════════════════════════════════════════════════════════
-    return f"""<!DOCTYPE html>
+    return _finalize(f"""<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <meta http-equiv="Pragma" content="no-cache" />
-  <meta http-equiv="Expires" content="0" />
-  <title>Marion Holvoet — CV</title>
+  <title>{page_title}</title>
+  <meta name="description" content="{description}" />
+  <link rel="canonical" href="{SITE_URL}" />
+  <link rel="icon" href="{favicon}" />
+  <meta property="og:type" content="profile" />
+  <meta property="og:title" content="{page_title}" />
+  <meta property="og:description" content="{description}" />
+  <meta property="og:url" content="{SITE_URL}" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:locale:alternate" content="fr_FR" />
+  <meta name="twitter:card" content="summary" />
   <style>
     /* ── Reset & Base ──────────────────────────────────────────────── */
     *, *::before, *::after {{ box-sizing: border-box; margin: 0; padding: 0; }}
+    /* Headings carry the document outline; their look comes from their class */
+    h2, h3 {{ font-size: inherit; font-weight: inherit; }}
 
     body {{
       font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
@@ -960,7 +995,7 @@ def render_html(data: dict) -> str:
     .lsection-title {{
       font-size: 7.5pt;
       font-weight: 700;
-      color: var(--accent);
+      color: #0B6B62;   /* darker than --accent (4.35:1): 5.7:1 on the sidebar tint, WCAG AA needs 4.5:1 */
       text-transform: uppercase;
       letter-spacing: 0.06em;
       display: block;
@@ -1035,6 +1070,7 @@ def render_html(data: dict) -> str:
     }}
 
     .contact-list a:hover {{ text-decoration: underline; }}
+    .contact-list a {{ overflow-wrap: anywhere; }}   /* long e-mail / URL may wrap on phones */
 
     .contact-icon {{
       color: var(--accent);
@@ -1077,6 +1113,7 @@ def render_html(data: dict) -> str:
     .cert-sidebar .cert-date {{
       font-style: italic;
       color: var(--muted);
+      margin-top: 4px;
     }}
 
     .skill-list {{
@@ -1255,25 +1292,41 @@ def render_html(data: dict) -> str:
       font-family: inherit;
     }}
     #lang-btn:hover, #pdf-btn:hover {{ background: rgba(125,200,194,0.18); }}
-    .lang-fr {{ display: none; }}
+    /* One attribute on <html> selects the language (set by setLang below) */
+    html[lang="fr"] .lang-en, html:not([lang="fr"]) .lang-fr {{ display: none; }}
 
-    /* ── Company / school links ─────────────────────────────────────── */
-    .exp-company a, .edu-institution a {{
+    /* ── Company / school / certification links ─────────────────────── */
+    .exp-company a, .edu-institution a,
+    .cert-title a, .cert-sub a, .cert-right-title a, .cert-right-sub a {{
       color: inherit;
       text-decoration: none;
       border-bottom: 1px dotted var(--muted);
     }}
-    .exp-company a:hover, .edu-institution a:hover {{
+    .exp-company a:hover, .edu-institution a:hover,
+    .cert-title a:hover, .cert-sub a:hover, .cert-right-title a:hover, .cert-right-sub a:hover {{
       color: var(--accent);
       border-bottom-color: var(--accent);
     }}
 
+    /* ── Phones: one column (screen only; the printed layout is unchanged) ── */
+    @media screen and (max-width: 640px) {{
+      .header {{ padding: 52px 16px 0 16px; }}
+      .header-text h1 {{ font-size: 20pt; }}
+      .header-text .subtitle {{ font-size: 11pt; }}
+      .body {{ flex-direction: column; }}
+      .left-col {{ width: auto; }}
+      .left-col, .right-col {{ padding: 16px; }}
+      .profile-text, .contact-list li, .lang-list li, .cert-sidebar, .skill-list li,
+      .exp-dates, .exp-desc li, .edu-year, .edu-institution, .edu-desc,
+      .cert-right-date, .cert-right-desc li, .small-text {{ font-size: 10pt; }}
+    }}
+
     /* ── Print styles ───────────────────────────────────────────────── */
-    @page {{ margin: 1.5cm 1.2cm 1.5cm 1.2cm; }}
+    @page {{ size: A4; margin: 1.5cm 1.2cm 1.5cm 1.2cm; }}
     @media print {{
       body {{ background: #fff; print-color-adjust: exact; -webkit-print-color-adjust: exact; }}
       .page {{ box-shadow: none; max-width: 100%; }}
-      .lang-toggle {{ display: none; }}
+      .lang-toggle, #inapp-banner {{ display: none !important; }}
       a, a:visited {{
         color: inherit !important;
         text-decoration: none !important;
@@ -1299,13 +1352,11 @@ def render_html(data: dict) -> str:
   <!-- ═══════════════════════ HEADER ════════════════════════════ -->
   <header class="header">
     <div class="lang-toggle">
-      <button id="pdf-btn" onclick="downloadPDF()">
-        <span class="lang-en">PDF</span><span class="lang-fr">PDF</span>
-      </button>
-      <button id="lang-btn" onclick="toggleLang()">FR</button>
+      <button id="pdf-btn" type="button" onclick="downloadPDF()">PDF</button>
+      <button id="lang-btn" type="button" onclick="toggleLang()" lang="fr" aria-label="Version française">FR</button>
     </div>
     <div class="header-inner">
-      <img class="header-photo" src="resources/photo.jpg" alt="Marion Holvoet"
+      <img class="header-photo" src="resources/photo.jpg" alt=""
            onerror="this.style.display='none';this.nextElementSibling.style.display='block';" />
       <div class="header-photo-placeholder" style="display:none;"></div>
       <div class="header-text">
@@ -1338,7 +1389,7 @@ def render_html(data: dict) -> str:
 
       <!-- Contact -->
       <div class="lsection">
-        <span class="lsection-title">Contact</span>
+        {_section_title_left("Contact")}
         <div class="lsection-rule"></div>
       </div>
       <ul class="contact-list">
@@ -1356,7 +1407,7 @@ def render_html(data: dict) -> str:
 
       <!-- Certifications -->
       <div class="lsection">
-        <span class="lsection-title">Certifications</span>
+        {_section_title_left("Certifications")}
         <div class="lsection-rule"></div>
       </div>
 {cert_sidebar_html}
@@ -1388,9 +1439,9 @@ def render_html(data: dict) -> str:
       <div class="rsection">
         <div class="rsection-head">
           <span class="rsection-bar"></span>
-          <span class="rsection-title">
+          <h2 class="rsection-title">
             {_bi("Professional Experience", FR["Professional Experience"])}
-          </span>
+          </h2>
         </div>
         <div class="rsection-rule"></div>
       </div>
@@ -1401,9 +1452,9 @@ def render_html(data: dict) -> str:
       <div class="rsection">
         <div class="rsection-head">
           <span class="rsection-bar"></span>
-          <span class="rsection-title">
+          <h2 class="rsection-title">
             {_bi("Education", FR["Education"])}
-          </span>
+          </h2>
         </div>
         <div class="rsection-rule"></div>
       </div>
@@ -1414,7 +1465,7 @@ def render_html(data: dict) -> str:
       <div class="rsection">
         <div class="rsection-head">
           <span class="rsection-bar"></span>
-          <span class="rsection-title">Certifications</span>
+          <h2 class="rsection-title">Certifications</h2>
         </div>
         <div class="rsection-rule"></div>
       </div>
@@ -1425,9 +1476,9 @@ def render_html(data: dict) -> str:
       <div class="rsection">
         <div class="rsection-head">
           <span class="rsection-bar"></span>
-          <span class="rsection-title">
+          <h2 class="rsection-title">
             {_bi("Hobbies", FR["Hobbies"])}
-          </span>
+          </h2>
         </div>
         <div class="rsection-rule"></div>
       </div>
@@ -1440,9 +1491,9 @@ def render_html(data: dict) -> str:
       <div class="rsection">
         <div class="rsection-head">
           <span class="rsection-bar"></span>
-          <span class="rsection-title">
+          <h2 class="rsection-title">
             {_bi("Other", FR["Other"])}
-          </span>
+          </h2>
         </div>
         <div class="rsection-rule"></div>
       </div>
@@ -1456,16 +1507,16 @@ def render_html(data: dict) -> str:
 
 </div><!-- .page -->
 
-  <div id="inapp-banner" style="display:none;position:fixed;bottom:0;left:0;right:0;background:#12343B;color:#fff;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:9pt;padding:12px 16px;z-index:9999;align-items:center;justify-content:space-between;gap:12px;">
-    <span>To save as PDF, open this page in your browser &#x2197;</span>
-    <button onclick="document.getElementById('inapp-banner').style.display='none'" style="background:transparent;border:1px solid rgba(255,255,255,0.5);color:#fff;padding:4px 10px;border-radius:4px;cursor:pointer;font-family:inherit;font-size:9pt;white-space:nowrap;">Got it</button>
+  <div id="inapp-banner" role="status" style="display:none;position:fixed;bottom:0;left:0;right:0;background:#12343B;color:#fff;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:9pt;padding:12px 16px;z-index:9999;align-items:center;justify-content:space-between;gap:12px;">
+    <span>{_bi("To save as PDF, open this page in your browser from the app&#8217;s &#8943; menu, then tap PDF again.", FR["banner_fr"])}</span>
+    <button type="button" onclick="document.getElementById('inapp-banner').style.display='none'" style="background:transparent;border:1px solid rgba(255,255,255,0.5);color:#fff;padding:4px 10px;border-radius:4px;cursor:pointer;font-family:inherit;font-size:9pt;white-space:nowrap;">{_bi("Got it", FR["banner_ok_fr"])}</button>
   </div>
 
 <script>
   let currentLang = 'en';
   function downloadPDF() {{
     const ua = navigator.userAgent || '';
-    const inApp = /FBAN|FBAV|Instagram|LinkedInApp|Twitter|Snapchat|Line\/|MicroMessenger/.test(ua);
+    const inApp = /FBAN|FBAV|Instagram|LinkedInApp|Twitter|Snapchat|Line\\/|MicroMessenger/.test(ua);
     if (inApp) {{
       const banner = document.getElementById('inapp-banner');
       banner.style.display = 'flex';
@@ -1473,22 +1524,39 @@ def render_html(data: dict) -> str:
       window.print();
     }}
   }}
-  function toggleLang() {{
-    currentLang = currentLang === 'en' ? 'fr' : 'en';
-    if (currentLang === 'fr') {{
-      document.querySelectorAll('.lang-fr').forEach(el => {{ el.style.display = 'inline'; }});
-      document.querySelectorAll('.lang-en').forEach(el => {{ el.style.display = 'none'; }});
-    }} else {{
-      document.querySelectorAll('.lang-en').forEach(el => {{ el.style.display = ''; }});
-      document.querySelectorAll('.lang-fr').forEach(el => {{ el.style.display = ''; }});
-    }}
-    document.getElementById('lang-btn').textContent = currentLang === 'en' ? 'FR' : 'EN';
-    document.documentElement.lang = currentLang;
+  // The CSS shows the spans of the language named by <html lang>; the button offers the other one.
+  function setLang(lang) {{
+    currentLang = lang;
+    document.documentElement.lang = lang;
+    const btn = document.getElementById('lang-btn');
+    btn.textContent = lang === 'en' ? 'FR' : 'EN';
+    btn.lang = lang === 'en' ? 'fr' : 'en';
+    btn.setAttribute('aria-label', lang === 'en' ? 'Version française' : 'English version');
   }}
+  function toggleLang() {{
+    setLang(currentLang === 'en' ? 'fr' : 'en');
+    // Keep the language in the address so a copied link opens in it (?lang=fr)
+    try {{
+      const url = new URL(window.location.href);
+      if (currentLang === 'fr') url.searchParams.set('lang', 'fr'); else url.searchParams.delete('lang');
+      if (url.hash === '#fr') url.hash = '';
+      history.replaceState(null, '', url);
+    }} catch (e) {{ /* some file:// pages refuse replaceState: the switch still works */ }}
+  }}
+  if (new URLSearchParams(window.location.search).get('lang') === 'fr' || window.location.hash === '#fr') {{
+    setLang('fr');
+  }}
+  // Saved PDFs are named after the document title: one name per language
+  let titleBeforePrint = document.title;
+  window.addEventListener('beforeprint', () => {{
+    titleBeforePrint = document.title;
+    document.title = '{print_name}_' + currentLang.toUpperCase();
+  }});
+  window.addEventListener('afterprint', () => {{ document.title = titleBeforePrint; }});
 </script>
 </body>
 
-</html>"""
+</html>""")
 
 # ─── Entry point ─────────────────────────────────────────────────────────────
 

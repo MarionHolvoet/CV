@@ -70,7 +70,15 @@ Copy-Item scripts/pre-commit .git/hooks/pre-commit
 
 ## Auto-translation (Google Translate)
 
-French translations are stored directly in `tex_watch.py` and kept in sync automatically. Every time you save the TeX file (watch mode), run `--once`, or commit with the pre-commit hook installed, the translator checks each English bullet against the current FR strings in `tex_watch.py` and retranslates any that are new or changed.
+French translations are stored directly in `tex_watch.py` and kept in sync automatically. Every time you save the TeX file (watch mode), run `--once`, or commit with the pre-commit hook installed, the translator checks each English skill, trait and experience bullet and retranslates only those that are new or changed.
+
+Each French entry is stored with a hash of the English it translates (`FR["fr_src"]` in `tex_watch.py`, committed). An entry is kept as long as that hash matches the English in the TeX, so hand-written French survives a lost cache, a fresh clone or a CI run; it is replaced by a machine translation only when its English changes. After you change an English string **and** write its French by hand, record the pair without calling Google Translate:
+
+```bash
+python scripts/auto_translate.py --accept
+```
+
+`tests/test_fr_alignment.py` fails when an English string changed without its French.
 
 Translation is powered by **Google Translate** via the `deep-translator` Python library — free, no account or API key required:
 
@@ -84,15 +92,17 @@ You can also trigger it manually:
 # Translate missing/changed entries only
 python tex_watch.py --translate
 
-# Retranslate everything from scratch
+# Retranslate everything from scratch (overwrites hand-written French)
 python tex_watch.py --translate-force
 ```
 
-A local cache (`.translation_cache.json`, gitignored) speeds up repeated runs by skipping strings that haven't changed.
+A local cache (`.translation_cache.json`, gitignored) avoids translating the same English twice; it is not needed to keep existing French.
 
 **Protected terms** — `GLOSSARY_TERMS` in `scripts/auto_translate.py` lists tokens (e.g. `GitLab`, `CI/CD`, `C++`) that are substituted out before translation and restored afterwards, preventing mistranslation of proper nouns and acronyms.
 
-**Feminine grammar** — `FEMININE_CORRECTIONS` in `scripts/auto_translate.py` is a list of regex replacements applied after every translation to correct masculine-defaulting adjectives and nouns (e.g. `administrateur → administratrice`).
+**Feminine grammar** — `FEMININE_CORRECTIONS` in `scripts/auto_translate.py` is a list of regex replacements that correct masculine-defaulting adjectives and nouns (e.g. `travailleur → travailleuse`). They are applied to personal traits only, which describe Marion; in skills and bullets the same words usually agree with a masculine noun.
+
+**French typography** — `render_html` adds a no-break space before `:` and a narrow no-break space before `;`, `!` and `?` in every French span, so the French strings can be typed with ordinary spaces.
 
 ---
 
@@ -103,8 +113,8 @@ GitHub Pages is configured to serve from the **`main` branch, root (`/`)**.
 To publish an update:
 
 ```bash
-python tex_watch.py --once   # regenerate index.html from the .tex
-git add CV_Marion_Holvoet.tex index.html
+python tex_watch.py --once   # regenerate index.html from the .tex (translates changed English)
+git add CV_Marion_Holvoet.tex tex_watch.py index.html
 git commit -m "your message"
 git push
 ```
@@ -118,13 +128,17 @@ GitHub Pages will automatically redeploy at `https://marionholvoet.github.io/CV/
 
 ## PDF download / LinkedIn in-app browser
 
-The **PDF** button calls `window.print()` to trigger the browser's save-to-PDF dialog.
+The **PDF** button calls `window.print()` to trigger the browser's save-to-PDF dialog. The page prints on A4, and the suggested file name is `Marion_Holvoet_CV_EN` or `Marion_Holvoet_CV_FR` depending on the language shown.
 
-LinkedIn (and some other apps) open links in a built-in WebView that blocks `window.print()`. In that case a banner appears at the bottom of the page:
+LinkedIn (and some other apps) open links in a built-in WebView that blocks `window.print()`. In that case a banner in the current language appears at the bottom of the page instead:
 
-> *"To save as PDF, **open in browser ↗**"*
+> *"To save as PDF, open this page in your browser from the app's ⋯ menu, then tap PDF again."*
 
-Tapping the link opens the page URL in the system browser (Safari / Chrome), from where the user can print/save normally. The banner is dismissed with the "Got it" button.
+The banner has no link (the app decides how pages open); it is dismissed with the "Got it" button.
+
+## Language links
+
+The page opens in English. `https://marionholvoet.github.io/CV/?lang=fr` (or `#fr`) opens it in French, and the FR/EN button updates the address, so a copied link keeps the language.
 
 ---
 

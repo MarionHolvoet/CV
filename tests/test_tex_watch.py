@@ -26,30 +26,41 @@ class TestTexWatch(unittest.TestCase):
         self.assertIn('left', data)
         self.assertIn('right', data)
 
+    def test_strip_tex_dashes(self):
+        # the em dash must be replaced before the en dash, or "---" becomes "–-"
+        self.assertEqual(tex_watch.strip_tex("a---b -- c"), "a\u2014b \u2013 c")
+
     def test_parse_sidebar_cert_title_with_nested_braces(self):
-        # \textregistered{} inside \textbf{...} must not cut the title short
+        # \textregistered{} inside the title argument must not cut the title short
         left = tex_watch._parse_left(
             "\\lsection{Certifications}\n"
-            r"{\small\color{dark}\textbf{iSAQB\textregistered{} CPSA-F}\par" "\n")
-        self.assertEqual(left['cert_sidebar']['title'], 'iSAQB\u00ae CPSA-F')
+            r"\lcertitem{iSAQB\textregistered{} CPSA-F}{Line one\\Line two}{September 2024}" "\n")
+        self.assertEqual(left['certs'], [
+            {'title': 'iSAQB\u00ae CPSA-F', 'sub': 'Line one<br/>Line two', 'date': 'September 2024',
+             'items': []}])
 
-    def test_parse_extra_certifications(self):
+    def test_parse_certifications(self):
         left = tex_watch._parse_left(
             "\\lsection{Certifications}\n"
             r"\lcertitem{Cert X}{Issuer\\Online course}{May 2030}" "\n")
-        self.assertEqual(left['cert_extra'], [
+        self.assertEqual(left['certs'], [
             {'title': 'Cert X', 'sub': 'Issuer<br/>Online course', 'date': 'May 2030', 'items': []}])
         right = tex_watch._parse_right(
             "\\rsection{Certifications}\n"
-            "\\begin{itemize}\n  {\\small\n  \\item Main topic\n  }\n\\end{itemize}\n"
+            r"\certentry{Cert W}{Level (W)}{May 2029}{}" "\n"
             r"\certentry{Cert X}{Issuer -- Online course}{May 2030}{%" "\n"
             "  \\item Topic A\n  \\item Topic B\n}\n"
             "\\rsection{Hobbies}\n")
-        self.assertEqual(right['cert_entries'], [
+        self.assertEqual(right['certs'], [
+            {'title': 'Cert W', 'sub': 'Level (W)', 'date': 'May 2029', 'items': []},
             {'title': 'Cert X', 'sub': 'Issuer \u2013 Online course', 'date': 'May 2030',
              'items': ['Topic A', 'Topic B']}])
-        # \certentry items must not leak into the first (iSAQB) entry's bullet list
-        self.assertEqual(right['cert_bullets'], ['Main topic'])
+
+    def test_exp_fr_keys(self):
+        exp = [{'company': c} for c in ('Metrolab Technology SA | Switzerland', 'Ottobock | Germany',
+                                         'Ottobock | Germany', 'Inria \u2013 LIRMM | France')]
+        self.assertEqual(tex_watch.exp_fr_keys(exp),
+                         ['Metrolab Technology SA', 'Ottobock_1', 'Ottobock_2', 'Inria'])
 
     def test_parse_contact_location_and_permit(self):
         left = tex_watch._parse_left(

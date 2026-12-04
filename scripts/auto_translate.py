@@ -1,13 +1,17 @@
 """
 auto_translate.py — Google-Translate-powered automatic French translation for tex_watch.py
 
-Compares the current English CV content against the cached FR translations in
-tex_watch.py and only sends NEW or CHANGED strings to Google Translate, then
-writes the results back into the FR dict in tex_watch.py.
+Keeps the French skills, traits and experience bullets in tex_watch.FR in step with the
+English in the TeX. Each French entry is stored with the hash of the English it translates
+(FR["fr_src"]); an entry is kept while that hash matches the current English, so hand-written
+French survives a lost cache or a fresh clone. Only NEW or CHANGED English is translated
+(the cache first, then Google Translate), and the results are written back into tex_watch.py.
 
 Usage:
-    python scripts/auto_translate.py            # translate missing entries
-    python scripts/auto_translate.py --force    # retranslate everything
+    python scripts/auto_translate.py            # translate new or changed entries
+    python scripts/auto_translate.py --accept   # record the current French as translating the
+                                                # current English (after a hand-written fix); offline
+    python scripts/auto_translate.py --force    # retranslate everything (overwrites hand-written French)
 
 Requires:
     pip install deep-translator
@@ -58,8 +62,9 @@ GLOSSARY_TERMS = [
     "Tizen", "Node.js", "Modbus", "STM32", "SDK", "I2C", "OOP", "UML", "arc42",
 ]
 
-# Masculine → feminine corrections applied after every translation.
-# Google Translate always produces masculine agreements — this fixes them.
+# Masculine → feminine corrections for strings that describe Marion (personal traits only):
+# Google Translate produces masculine agreements. Not applied to skills or bullets, where
+# "clair", "professionnel" or "indépendant" usually agree with a masculine noun.
 FEMININE_CORRECTIONS = [
     # adjectives / participles
     (r"\baxé\b",           "axée"),
@@ -111,8 +116,9 @@ def _fix_capitalization(text: str) -> str:
     )
     return text
 
-def translate_text(text: str, cache: dict, force: bool = False) -> str:
-    """Translate a single string EN→FR, using cache to avoid redundant API calls."""
+def translate_text(text: str, cache: dict, force: bool = False, feminine: bool = False) -> str:
+    """Translate a single string EN→FR, using cache to avoid redundant API calls.
+    feminine=True applies FEMININE_CORRECTIONS (strings that describe Marion)."""
     try:
         from deep_translator import GoogleTranslator
     except ImportError:
@@ -157,7 +163,8 @@ def translate_text(text: str, cache: dict, force: bool = False) -> str:
     translated = _re2.sub(r'\bet amp;(\s)', r'&amp;\1', translated)
 
     # Apply feminine grammar corrections
-    translated = _apply_feminine(translated)
+    if feminine:
+        translated = _apply_feminine(translated)
 
     # Fix sentence-start capitalisation lost during translation
     translated = _fix_capitalization(translated)
@@ -178,13 +185,11 @@ def get_current_en_content() -> dict:
     left  = data["left"]
     right = data["right"]
 
-    companies = []
-    for exp in right["experience"]:
-        company_key = exp["company"].split(" | ")[0].split("\u202f|")[0].strip()
-        companies.append({
-            "key":   company_key,
-            "items": exp["items"],
-        })
+    # "key" is the entry's key in FR["exp_items_fr"], as render_html pairs them
+    companies = [
+        {"key": key, "items": exp["items"]}
+        for key, exp in zip(tex_watch.exp_fr_keys(right["experience"]), right["experience"])
+    ]
 
     return {
         "profile":   left.get("profile_raw", ""),
@@ -219,104 +224,99 @@ def _replace_nested_list_in_source(source: str, outer_key: str, inner_key: str, 
     outer_pattern = rf'("{re.escape(outer_key)}"\s*:\s*\{{)(.*?)(\}})'
     outer_match = re.search(outer_pattern, source, re.DOTALL)
     if not outer_match:
+        print(f"[translate] WARNING: {outer_key!r} not found in tex_watch.py: not saved")
         return source
 
     inner_block = outer_match.group(2)
     inner_pattern = rf'("{re.escape(inner_key)}"\s*:\s*)\[.*?\]'
-    new_inner = re.sub(inner_pattern, lambda m: m.group(1) + replacement_list, inner_block, flags=re.DOTALL)
+    if re.search(inner_pattern, inner_block, re.DOTALL):
+        new_inner = re.sub(inner_pattern, lambda m: m.group(1) + replacement_list, inner_block, flags=re.DOTALL)
+    else:   # new entry: append it to the dict
+        new_inner = inner_block.rstrip() + f'\n        "{inner_key}": {replacement_list},\n    '
 
     return source[:outer_match.start(2)] + new_inner + source[outer_match.end(2):]
 
 
 # ── Main ───────────────────────────────────────────────────────────────────────
-def run(force: bool = False) -> dict:
-    """Translate missing/changed EN strings and write them back to tex_watch.py.
-    Returns the updated FR dicts so callers can update their in-memory FR directly."""
+def sync_list(label: str, items_en: list, fr_items: list, fr_src: list, cache: dict,
+              force: bool = False, accept: bool = False, feminine: bool = False) -> tuple[list, list]:
+    """French list for items_en, index-matched, and the source hash of each entry.
+
+    An existing French entry is kept while fr_src records the hash of the current English
+    (the cache is then updated with it); otherwise the English is translated: from the cache
+    when it was translated before, else by Google Translate. accept=True keeps every existing
+    entry and records the current English as its source, without translating anything."""
+    new_fr, new_src = [], []
+    for i, en in enumerate(items_en):
+        h = cache_key(en)
+        existing = fr_items[i] if i < len(fr_items) else ""
+        recorded = fr_src[i] if i < len(fr_src) else None
+        if existing and not force and (accept or recorded == h):
+            fr = existing
+            cache[h] = fr
+        else:
+            fr = translate_text(en, cache, force, feminine=feminine)
+            print(f"  {label} {i}: {en!r} -> {fr!r}")
+        new_fr.append(fr)
+        new_src.append(h)
+    return new_fr, new_src
+
+
+def run(force: bool = False, accept: bool = False) -> dict:
+    """Translate new/changed EN strings and write them back to tex_watch.py.
+    Returns the updated FR lists so callers can update their in-memory FR directly."""
     import tex_watch
 
     print("[translate] Loading cache...")
     cache = load_cache()
+    cache_before = dict(cache)
 
     print("[translate] Parsing TeX for current EN content...")
     en = get_current_en_content()
 
+    FR = tex_watch.FR
+    src = FR.get("fr_src", {})
     source = TEX_WATCH_FILE.read_text(encoding="utf-8")
-    changed = False
+    original_source = source
+    new_src = {}
 
-    # ── Skills ──
     print("[translate] Checking skills...")
-    fr_skills = tex_watch.FR["skills_fr"]
-    new_skills = []
-    for i, skill_en in enumerate(en["skills"]):
-        if not force and i < len(fr_skills) and fr_skills[i] and cache_key(skill_en) in cache:
-            new_skills.append(fr_skills[i])
-        else:
-            fr = translate_text(skill_en, cache, force)
-            new_skills.append(fr)
-            if i >= len(fr_skills) or fr != fr_skills[i]:
-                changed = True
-                print(f"  skill: {skill_en!r} → {fr!r}")
-    if new_skills != fr_skills:
+    new_skills, new_src["skills_fr"] = sync_list(
+        "skill", en["skills"], FR["skills_fr"], src.get("skills_fr", []), cache, force, accept)
+    if new_skills != FR["skills_fr"]:
         source = _replace_list_in_source(source, "skills_fr", new_skills)
-        changed = True
 
-    # ── Traits ──
     print("[translate] Checking traits...")
-    fr_traits = tex_watch.FR["traits_fr"]
-    new_traits = []
-    for i, trait_en in enumerate(en["traits"]):
-        if not force and i < len(fr_traits) and fr_traits[i] and cache_key(trait_en) in cache:
-            new_traits.append(fr_traits[i])
-        else:
-            fr = translate_text(trait_en, cache, force)
-            new_traits.append(fr)
-            if i >= len(fr_traits) or fr != fr_traits[i]:
-                changed = True
-                print(f"  trait: {trait_en!r} → {fr!r}")
-    if new_traits != fr_traits:
+    new_traits, new_src["traits_fr"] = sync_list(
+        "trait", en["traits"], FR["traits_fr"], src.get("traits_fr", []), cache, force, accept,
+        feminine=True)
+    if new_traits != FR["traits_fr"]:
         source = _replace_list_in_source(source, "traits_fr", new_traits)
-        changed = True
 
-    # ── Experience bullets ──
     print("[translate] Checking experience bullets...")
-    exp_fr = dict(tex_watch.FR["exp_items_fr"])
-    ottobock_idx = 0
-    for company_data in en["companies"]:
-        key = company_data["key"]
-        items_en = company_data["items"]
+    exp_fr = dict(FR["exp_items_fr"])
+    for company in en["companies"]:
+        key = company["key"]
+        existing = FR["exp_items_fr"].get(key, [])
+        exp_fr[key], new_src[key] = sync_list(
+            key, company["items"], existing, src.get(key, []), cache, force, accept)
+        if exp_fr[key] != existing:
+            source = _replace_nested_list_in_source(source, "exp_items_fr", key, exp_fr[key])
 
-        # Determine the cache key used in FR dict
-        if "Ottobock" in key:
-            ottobock_idx += 1
-            fr_key = f"Ottobock_{ottobock_idx}"
-        else:
-            fr_key = key
-
-        existing_fr = tex_watch.FR["exp_items_fr"].get(fr_key, [])
-        new_fr_items = []
-        for i, item_en in enumerate(items_en):
-            en_stripped = re.sub(r"<[^>]+>", "", item_en).strip()
-            if not force and i < len(existing_fr) and cache_key(en_stripped) in cache:
-                new_fr_items.append(existing_fr[i])
-            else:
-                fr = translate_text(item_en, cache, force)
-                new_fr_items.append(fr)
-                if i >= len(existing_fr) or fr != existing_fr[i]:
-                    changed = True
-                    print(f"  [{fr_key}] bullet {i}: translated")
-        if new_fr_items != existing_fr:
-            source = _replace_nested_list_in_source(source, "exp_items_fr", fr_key, new_fr_items)
-            changed = True
-        exp_fr[fr_key] = new_fr_items
+    for key, hashes in new_src.items():
+        if hashes != src.get(key):
+            source = _replace_nested_list_in_source(source, "fr_src", key, hashes)
 
     # ── Write back ──
-    if changed:
+    if source != original_source:
         print("[translate] Writing updated translations to tex_watch.py...")
         TEX_WATCH_FILE.write_text(source, encoding="utf-8")
+    if cache != cache_before:
         save_cache(cache)
-        print("[translate] Done.")
-    else:
+    if source == original_source and cache == cache_before:
         print("[translate] All translations up to date — nothing to do.")
+    else:
+        print("[translate] Done.")
 
     return {
         "skills_fr":    new_skills,
@@ -326,5 +326,4 @@ def run(force: bool = False) -> dict:
 
 
 if __name__ == "__main__":
-    force = "--force" in sys.argv
-    run(force=force)
+    run(force="--force" in sys.argv, accept="--accept" in sys.argv)
