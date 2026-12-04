@@ -215,6 +215,12 @@ def _parse_left(text: str) -> dict:
         else:
             result["contact"].append(("linkedin", label, url))
 
+    # Location and work permit lines (plain text, no link)
+    for macro, hint in (("faMapMarker", "location"), ("faIdCard", "permit")):
+        m = re.search(r"\\" + macro + r"\*?\\\s*(.*?)\}\\par", text)
+        if m:
+            result["contact"].append((hint, strip_tex(m.group(1)).strip(), None))
+
     # Languages
     for m in re.finditer(r"\\langitem\{([^}]+)\}\{([^}]+)\}", text):
         result["languages"].append((m.group(1).strip(), m.group(2).strip()))
@@ -371,18 +377,18 @@ FR = {
         "Yocto | RAUC | Mender",
         "REST API | HTTPS",
         "SCPI | VXI-11",
-        "GoogleTest | Pytest | CI|CD",
+        "GoogleTest | Pytest | CI/CD",
         "SBOM | CycloneDX | CRA",
         "Qt | Svelte | HDF5",
     ],
     "traits_fr": [
-        "Esprit positive",
-        "Orientée solution",
-        "Indépendante et travailleuse",
-        "Communicatrice claire",
-        "Apprentissage rapide",
+        "Esprit positif",
+        "Orientée solutions",
+        "Autonome et travailleuse",
+        "Communication claire",
+        "Facilité d'apprentissage",
         "Axée sur la qualité",
-        "Esprit d'équipe collaborative",
+        "Esprit d'équipe",
     ],
     # right column: experience titles (EN → FR)
     "exp_titles": {
@@ -396,11 +402,11 @@ FR = {
     "Germany":     "Allemagne",
     # experience dates (EN → FR)
     "exp_dates": {
-        "October 2023 – Present":         "Octobre 2023 – Présent",
-        "April 2021 – September 2023":    "Avril 2021 – Septembre 2023",
-        "September 2020 – March 2021":    "Septembre 2020 – Mars 2021",
-        "February – August 2020":         "Février – Août 2020",
-        "April – July 2019":              "Avril – Juillet 2019",
+        "October 2023 – Present":         "Octobre 2023 – aujourd'hui",
+        "April 2021 – September 2023":    "Avril 2021 – septembre 2023",
+        "September 2020 – March 2021":    "Septembre 2020 – mars 2021",
+        "February – August 2020":         "Février – août 2020",
+        "April – July 2019":              "Avril – juillet 2019",
     },
     # experience bullet translations (keyed by EN text, trimmed)
     "exp_bullets": {
@@ -412,7 +418,7 @@ FR = {
     # full bullet FR translations (list-index matched per company)
     "exp_items_fr": {
         "Metrolab Technology SA": [
-            "Conception de la couche de contrôle C++ d'un magnétomètre optique quantique (orchestration des mesures, politiques de sécurité laser, API REST/SSE, découverte Avahi, concurrence sans verrou) et de son architecture de test (émulation déterministe du micrologiciel, tests de bout en bout, CI/CD).",
+            "Développement de la couche de contrôle C++ d'un magnétomètre optique quantique (orchestration des mesures, politiques de sécurité laser, API REST/SSE, découverte de services Avahi, concurrence sans verrou) et de son architecture de test (émulation déterministe du micrologiciel, tests de bout en bout, CI/CD).",
             "Développement de la plateforme Linux embarquée (Yocto) d'un teslamètre RMN jusqu'à sa première version officielle : mises à jour A/B avec RAUC et rollback ; optimisation des temps de démarrage et d'extinction.",
             "Pilotage de la préparation du produit au Cyber Resilience Act (CRA) européen : SBOM CycloneDX générés par le build, triage des vulnérabilités, mises à jour signées via une PKI interne et un jeton matériel, et accès SSH par clé uniquement.",
             "Rédaction de la documentation d'architecture arc42 d'une nouvelle plateforme de développement : décisions d'architecture, limites du système, stratégies d'évolutivité et modèles de conception UML.",
@@ -422,17 +428,17 @@ FR = {
         ],
         "Spacetek Technology AG": [
             "Développement de logiciels embarqués en C et C++ avec CMake. Images Linux personnalisées avec Yocto. Déploiement OTA avec Mender.",
-            "Développement d'API RESTful dans Go sur HTTPS. Gestion des lacs de données avec HDF5.",
-            "Traitement du signal en temps réel dans Python et C++ pour les signaux bruités. Développement SDK.",
+            "Développement d'API RESTful en Go sur HTTPS. Gestion d'un lac de données HDF5.",
+            "Traitement en temps réel de signaux bruités en Python et C++. Développement d'un SDK.",
             "Développement front-end avec Qt (C++) et Svelte (JavaScript).",
-            "Test avec GoogleTest et Pytest. Canalisations GitLab CI/CD.",
+            "Tests avec GoogleTest et Pytest. Pipelines GitLab CI/CD.",
         ],
         "Ottobock_1": [
             "Contrôle moteur en boucle fermée pour prothèses haut de gamme en C++, Python et Node.js.",
             "Acquisition de données sur un réseau de capteurs (température, pression, courant via Modbus et I<sup>2</sup>C) avec analyse basée sur le machine learning.",
         ],
         "Ottobock_2": [
-            "Interface graphique Python pour une imprimante 3D à grande échelle : calibrage de l'extrusion, surveillance du capteur de pression et contrôle du moteur pas à pas via Bluetooth vers un microcontrôleur ARMM4 (C++).",
+            "Interface graphique Python pour une imprimante 3D à grande échelle : calibrage de l'extrusion, surveillance du capteur de pression et contrôle du moteur pas à pas via Bluetooth vers un microcontrôleur ARM M4 (C++).",
         ],
         "INRIA": [
             "Application smartwatch portable (Tizen) pour l'acquisition de données. Quantification et analyse des tremblements liés à la maladie de Parkinson.",
@@ -485,7 +491,12 @@ FR = {
             "Esprit d'analyse, persuasion et conscience de soi",
     },
     # hobbies / other
-    "hobbies_fr": "Escalade &nbsp;·&nbsp; Randonnée &nbsp;·&nbsp; Ski / Snowboard &nbsp;·&nbsp; Batterie",
+    # contact lines without a link (location, work permit): EN text → FR
+    "contact_fr": {
+        "France (Geneva area)":                   "France (Grand Genève)",
+        "Swiss G permit (cross-border commuter)": "Permis G (frontalier)",
+    },
+    "hobbies_fr": "Escalade &nbsp;·&nbsp; Randonnée &nbsp;·&nbsp; Parapente &nbsp;·&nbsp; Ski / Snowboard &nbsp;·&nbsp; Batterie",
     "Hobbies":    "Loisirs",
     "Other":      "Autres",
     "other_fr": (
@@ -544,18 +555,24 @@ def render_html(data: dict) -> str:
     # ── Contact icons ─────────────────────────────────────────────────────────
     contact_items = []
     for icon_hint, label, href in left["contact"]:
+        icon_cls = "contact-icon contact-icon-sm" if icon_hint == "permit" else "contact-icon"
         if icon_hint == "phone":
             icon = "&#9990;"
             inner = safe(label)
         elif icon_hint == "email":
             icon = "&#9993;"
             inner = f'<a href="{href}">{safe(label)}</a>'
+        elif icon_hint in ("location", "permit"):
+            icon = "&#8962;" if icon_hint == "location" else "CH"
+            label_fr = FR.get("contact_fr", {}).get(label, label)
+            inner = (f'<span class="lang-en">{safe(label)}</span>'
+                     f'<span class="lang-fr">{safe(label_fr)}</span>')
         else:
             icon = "in"
             inner = f'<a href="{href}" target="_blank" rel="noopener">{safe(label)}</a>'
         contact_items.append(
             f'        <li>\n'
-            f'          <span class="contact-icon">{icon}</span>\n'
+            f'          <span class="{icon_cls}">{icon}</span>\n'
             f'          {inner}\n'
             f'        </li>'
         )
@@ -1023,6 +1040,7 @@ def render_html(data: dict) -> str:
       text-align: center;
       flex-shrink: 0;
     }}
+    .contact-icon-sm {{ font-size: 7pt; }}
 
     .lang-list {{
       list-style: none;

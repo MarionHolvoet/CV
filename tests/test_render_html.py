@@ -67,5 +67,28 @@ class TestRenderHtml(unittest.TestCase):
         self.assertIn('Issued: May 2030', html)
         self.assertIn('Délivré : May 2030', html)
 
+    def test_render_contact_location_and_permit_bilingual(self):
+        data = {
+            'name': 'Test Name',
+            'subtitle': 'Subtitle',
+            'left': {
+                'profile': 'Profile',
+                'contact': [('location', 'Town (Region)', None), ('permit', 'Permit X', None)],
+                'languages': [],
+                'cert_sidebar': {'title': '', 'title_href': '', 'sub': '', 'sub_href': '', 'date': ''},
+                'skills': [],
+                'traits': []
+            },
+            'right': {'experience': [], 'education': [], 'cert_bullets': []},
+            'hobbies': '',
+            'nationalities': '',
+            'permits': ''
+        }
+        with mock.patch.dict(tex_watch.FR, {'contact_fr': {'Town (Region)': 'Commune (Région)'}}):
+            html = tex_watch.render_html(data)
+        self.assertIn('<span class="lang-en">Town (Region)</span><span class="lang-fr">Commune (Région)</span>', html)
+        # no FR mapping → EN text kept in the FR span
+        self.assertIn('<span class="lang-en">Permit X</span><span class="lang-fr">Permit X</span>', html)
+
 if __name__ == '__main__':
     unittest.main()

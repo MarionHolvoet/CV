@@ -51,5 +51,16 @@ class TestTexWatch(unittest.TestCase):
         # \certentry items must not leak into the first (iSAQB) entry's bullet list
         self.assertEqual(right['cert_bullets'], ['Main topic'])
 
+    def test_parse_contact_location_and_permit(self):
+        left = tex_watch._parse_left(
+            "\\lsection{Contact}\n"
+            r"\noindent{\small\faEnvelope\ \href{mailto:a@b.c}{a@b.c}}\par" "\n"
+            r"\noindent{\small\faMapMarker\ Town (Region)}\par" "\n"
+            r"\noindent{\small\faIdCard\ Permit X (detail)}\par" "\n")
+        self.assertEqual(left['contact'], [
+            ('email', 'a@b.c', 'mailto:a@b.c'),
+            ('location', 'Town (Region)', None),
+            ('permit', 'Permit X (detail)', None)])
+
 if __name__ == '__main__':
     unittest.main()
