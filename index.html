@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Marion Holvoet – Software Engineer | Architecture &amp; MedTech Systems</title>
+  <meta name="description" content="Software engineer with industry experience since 2020, mainly in C++ and embedded Linux, from prosthetics R&amp;D at a medical-device manufacturer to measurement instruments. CV in English and French." />
+  <link rel="canonical" href="https://marionholvoet.github.io/CV/" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%2312343B'/%3E%3Ctext x='32' y='42' font-family='Helvetica,Arial,sans-serif' font-size='26' font-weight='700' fill='%237DC8C2' text-anchor='middle'%3EMH%3C/text%3E%3C/svg%3E" />
+  <meta property="og:type" content="profile" />
+  <meta property="og:title" content="Marion Holvoet – Software Engineer | Architecture &amp; MedTech Systems" />
+  <meta property="og:description" content="Software engineer with industry experience since 2020, mainly in C++ and embedded Linux, from prosthetics R&amp;D at a medical-device manufacturer to measurement instruments. CV in English and French." />
+  <meta property="og:url" content="https://marionholvoet.github.io/CV/" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:locale:alternate" content="fr_FR" />
+  <meta name="twitter:card" content="summary" />
+  <style>
+    /* ── Reset & Base ──────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    /* Headings carry the document outline; their look comes from their class */
+    h2, h3 { font-size: inherit; font-weight: inherit; }
+
+    body {
+      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      font-size: 10pt;
+      line-height: 1.55;
+      color: #1C2B2B;
+      background: #fff;
+    }
+
+    /* ── Colour palette ────────────────────────────────────────────── */
+    :root {
+      --headerbg:   #12343B;
+      --accent:     #0F7F74;
+      --accentlight:#7DC8C2;
+      --sidebarbg:  #EAF4F3;
+      --dark:       #1C2B2B;
+      --muted:      #4A6E6A;
+    }
+
+    /* ── Page wrapper (A4-ish) ─────────────────────────────────────── */
+    .page {
+      max-width: 850px;
+      margin: 0 auto;
+      background: #fff;
+      box-shadow: 0 2px 20px rgba(0,0,0,0.15);
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       HEADER
+    ══════════════════════════════════════════════════════════════ */
+    .header {
+      background: var(--headerbg);
+      padding: 22px 28px 0 28px;
+      position: relative;
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding-bottom: 18px;
+    }
+
+    .header-photo {
+      flex-shrink: 0;
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      border: 2.5px solid var(--accent);
+      object-fit: cover;
+      background: var(--accent);
+    }
+
+    .header-photo-placeholder {
+      flex-shrink: 0;
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      border: 2.5px solid var(--accent);
+      background: var(--accent);
+      opacity: 0.4;
+    }
+
+    .header-text h1 {
+      font-size: 26pt;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: -0.5px;
+    }
+
+    .header-rule {
+      height: 1px;
+      width: 140px;
+      background: var(--accentlight);
+      margin: 6px 0;
+    }
+
+    .header-text .subtitle {
+      font-size: 13pt;
+      color: rgba(255,255,255,0.88);
+    }
+
+    .header-accent-strip {
+      height: 5px;
+      background: var(--accent);
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       BODY — two columns
+    ══════════════════════════════════════════════════════════════ */
+    .body {
+      display: flex;
+      align-items: stretch;
+    }
+
+    /* ── Left column (33%) ─────────────────────────────────────────── */
+    .left-col {
+      width: 33%;
+      flex-shrink: 0;
+      background: var(--sidebarbg);
+      padding: 18px 16px 24px 18px;
+    }
+
+    /* ── Right column (67%) ────────────────────────────────────────── */
+    .right-col {
+      flex: 1;
+      padding: 18px 24px 24px 20px;
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       SECTION HEADINGS
+    ══════════════════════════════════════════════════════════════ */
+
+    .lsection {
+      margin-top: 18px;
+      margin-bottom: 6px;
+    }
+
+    .lsection:first-child { margin-top: 4px; }
+
+    .lsection-title {
+      font-size: 7.5pt;
+      font-weight: 700;
+      color: #0B6B62;   /* darker than --accent (4.35:1): 5.7:1 on the sidebar tint, WCAG AA needs 4.5:1 */
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .lsection-rule {
+      height: 0.5px;
+      background: var(--accentlight);
+    }
+
+    .rsection {
+      display: flex;
+      flex-direction: column;
+      margin-top: 20px;
+      margin-bottom: 8px;
+    }
+
+    .rsection:first-child { margin-top: 4px; }
+
+    .rsection-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 3px;
+    }
+
+    .rsection-bar {
+      width: 4px;
+      height: 1.2em;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .rsection-title {
+      font-size: 12pt;
+      font-weight: 700;
+      color: var(--dark);
+    }
+
+    .rsection-rule {
+      height: 0.7px;
+      background: var(--accentlight);
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       LEFT COLUMN CONTENT
+    ══════════════════════════════════════════════════════════════ */
+    .profile-text {
+      font-size: 8.5pt;
+      color: var(--dark);
+      margin-top: 5px;
+    }
+
+    .contact-list {
+      list-style: none;
+      margin-top: 5px;
+    }
+
+    .contact-list li {
+      font-size: 8.5pt;
+      color: var(--dark);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .contact-list a {
+      color: var(--dark);
+      text-decoration: none;
+    }
+
+    .contact-list a:hover { text-decoration: underline; }
+    .contact-list a { overflow-wrap: anywhere; }   /* long e-mail / URL may wrap on phones */
+
+    .contact-icon {
+      color: var(--accent);
+      font-size: 9pt;
+      width: 14px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .contact-icon-sm { font-size: 7pt; }
+
+    .lang-list {
+      list-style: none;
+      margin-top: 5px;
+    }
+
+    .lang-list li {
+      display: flex;
+      justify-content: space-between;
+      font-size: 8.5pt;
+      margin-bottom: 3px;
+    }
+
+    .lang-name { font-weight: 700; color: var(--dark); }
+    .lang-level { color: var(--muted); }
+
+    .cert-sidebar {
+      margin-top: 5px;
+      font-size: 8.5pt;
+    }
+
+    .cert-sidebar .cert-title {
+      font-weight: 700;
+      color: var(--dark);
+    }
+
+    .cert-sidebar .cert-sub {
+      color: var(--muted);
+    }
+
+    .cert-sidebar .cert-date {
+      font-style: italic;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .skill-list {
+      list-style: none;
+      margin-top: 5px;
+    }
+
+    .skill-list li {
+      font-size: 8.5pt;
+      color: var(--dark);
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      margin-bottom: 2px;
+    }
+
+    .skill-bullet {
+      color: var(--accent);
+      font-size: 7pt;
+      flex-shrink: 0;
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       RIGHT COLUMN CONTENT
+    ══════════════════════════════════════════════════════════════ */
+
+    .exp-entry {
+      margin-bottom: 14px;
+    }
+
+    .exp-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .exp-title {
+      font-weight: 700;
+      color: var(--accent);
+      font-size: 10pt;
+    }
+
+    .exp-dates {
+      font-size: 8.5pt;
+      color: var(--muted);
+      font-style: italic;
+      white-space: nowrap;
+    }
+
+    .exp-company {
+      font-size: 9pt;
+      font-weight: 700;
+      color: var(--dark);
+      margin-bottom: 5px;
+    }
+
+    .exp-desc {
+      list-style: disc;
+      padding-left: 1.4em;
+      margin-top: 4px;
+    }
+
+    .exp-desc li {
+      font-size: 8.5pt;
+      color: var(--dark);
+      margin-bottom: 3px;
+    }
+
+    .edu-entry {
+      margin-bottom: 14px;
+    }
+
+    .edu-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .edu-degree {
+      font-weight: 700;
+      color: var(--dark);
+      font-size: 10pt;
+    }
+
+    .edu-year {
+      font-size: 8.5pt;
+      color: var(--muted);
+      font-style: italic;
+      white-space: nowrap;
+    }
+
+    .edu-institution {
+      font-size: 8.5pt;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .edu-desc {
+      font-size: 8.5pt;
+      color: var(--dark);
+    }
+
+    .cert-right-entry {
+      margin-bottom: 14px;
+    }
+
+    .cert-right-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .cert-right-title {
+      font-weight: 700;
+      color: var(--accent);
+      font-size: 10pt;
+    }
+
+    .cert-right-date {
+      font-size: 8.5pt;
+      color: var(--muted);
+      font-style: italic;
+      white-space: nowrap;
+    }
+
+    .cert-right-sub {
+      font-size: 9pt;
+      font-weight: 700;
+      color: var(--dark);
+      margin-bottom: 5px;
+    }
+
+    .cert-right-desc {
+      list-style: disc;
+      padding-left: 1.4em;
+      margin-top: 4px;
+    }
+
+    .cert-right-desc li {
+      font-size: 8.5pt;
+      color: var(--dark);
+      margin-bottom: 3px;
+    }
+
+    .small-text {
+      font-size: 8.5pt;
+      color: var(--dark);
+    }
+
+    .small-text b { color: var(--dark); }
+
+    /* ── Language toggle ───────────────────────────────────────────── */
+    .lang-toggle {
+      position: absolute;
+      top: 14px;
+      right: 20px;
+      display: flex;
+      gap: 8px;
+    }
+    #lang-btn, #pdf-btn {
+      background: transparent;
+      border: 1.5px solid var(--accentlight);
+      color: var(--accentlight);
+      padding: 4px 12px;
+      border-radius: 4px;
+      font-size: 8.5pt;
+      font-weight: 700;
+      cursor: pointer;
+      letter-spacing: 0.08em;
+      font-family: inherit;
+    }
+    #lang-btn:hover, #pdf-btn:hover { background: rgba(125,200,194,0.18); }
+    /* One attribute on <html> selects the language (set by setLang below) */
+    html[lang="fr"] .lang-en, html:not([lang="fr"]) .lang-fr { display: none; }
+
+    /* ── Company / school / certification links ─────────────────────── */
+    .exp-company a, .edu-institution a,
+    .cert-title a, .cert-sub a, .cert-right-title a, .cert-right-sub a {
+      color: inherit;
+      text-decoration: none;
+      border-bottom: 1px dotted var(--muted);
+    }
+    .exp-company a:hover, .edu-institution a:hover,
+    .cert-title a:hover, .cert-sub a:hover, .cert-right-title a:hover, .cert-right-sub a:hover {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    /* ── Phones: one column (screen only; the printed layout is unchanged) ── */
+    @media screen and (max-width: 640px) {
+      .header { padding: 52px 16px 0 16px; }
+      .header-text h1 { font-size: 20pt; }
+      .header-text .subtitle { font-size: 11pt; }
+      .body { flex-direction: column; }
+      .left-col { width: auto; }
+      .left-col, .right-col { padding: 16px; }
+      .profile-text, .contact-list li, .lang-list li, .cert-sidebar, .skill-list li,
+      .exp-dates, .exp-desc li, .edu-year, .edu-institution, .edu-desc,
+      .cert-right-date, .cert-right-desc li, .small-text { font-size: 10pt; }
+    }
+
+    /* ── Print styles ───────────────────────────────────────────────── */
+    @page { size: A4; margin: 1.2cm; }
+    @media print {
+      body { background: #fff; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .page { box-shadow: none; max-width: 100%; }
+      .lang-toggle, #inapp-banner { display: none !important; }
+      /* Slightly denser than on screen so the longer French text also fits on two A4 pages */
+      body { line-height: 1.4; }
+      .left-col, .right-col { padding-bottom: 0; }
+      .exp-entry, .edu-entry, .cert-right-entry { margin-bottom: 10px; }
+      .rsection { margin-top: 14px; }
+      /* A sidebar list moves to the next page whole, with its heading (break-after: avoid below) */
+      .contact-list, .lang-list, .skill-list { break-inside: avoid; page-break-inside: avoid; }
+      a, a:visited {
+        color: inherit !important;
+        text-decoration: none !important;
+        border-bottom: none !important;
+        pointer-events: none;
+      }
+      a::after { content: none !important; }
+      .exp-entry, .edu-entry, .cert-right-entry, .cert-sidebar,
+      .rsection, .lsection {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      .rsection, .lsection {
+        break-after: avoid;
+        page-break-after: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ═══════════════════════ HEADER ════════════════════════════ -->
+  <header class="header">
+    <div class="lang-toggle">
+      <button id="pdf-btn" type="button" onclick="downloadPDF()">PDF</button>
+      <button id="lang-btn" type="button" onclick="toggleLang()" lang="fr" aria-label="Version française">FR</button>
+    </div>
+    <div class="header-inner">
+      <img class="header-photo" src="resources/photo.jpg" alt=""
+           onerror="this.style.display='none';this.nextElementSibling.style.display='block';" />
+      <div class="header-photo-placeholder" style="display:none;"></div>
+      <div class="header-text">
+        <h1>Marion Holvoet</h1>
+        <div class="header-rule"></div>
+        <span class="subtitle">
+          <span class="lang-en" lang="en">Software Engineer &nbsp;|&nbsp; Architecture &amp; MedTech Systems</span>
+          <span class="lang-fr" lang="fr">Ingénieure logiciel &nbsp;|&nbsp; Architecture &amp; systèmes MedTech</span>
+        </span>
+      </div>
+    </div>
+  </header>
+  <div class="header-accent-strip"></div>
+
+  <!-- ═══════════════════════ BODY ══════════════════════════════ -->
+  <div class="body">
+
+    <!-- ─────────────────── LEFT COLUMN ─────────────────────── -->
+    <aside class="left-col">
+
+      <!-- Profile -->
+      <div class="lsection">
+        <h2 class="lsection-title"><span class="lang-en" lang="en">Profile</span><span class="lang-fr" lang="fr">Profil</span></h2>
+        <div class="lsection-rule"></div>
+      </div>
+      <p class="profile-text">
+        <span class="lang-en" lang="en">Software engineer with industry experience since 2020, mainly in C++ and embedded Linux, from prosthetics R&amp;D at a medical-device manufacturer to measurement instruments. Led a product's cybersecurity readiness for the EU Cyber Resilience Act (CRA): SBOMs, vulnerability triage, signed updates. Master's in Medical Device Engineering; iSAQB CPSA-F certified in software architecture; native English and French. Experienced in directing AI coding agents under human control: design decisions, multi-agent code reviews, on-target validation, and release sign-off.</span>
+        <span class="lang-fr" lang="fr">Ingénieure logiciel forte d'une expérience industrielle acquise depuis 2020, principalement en C++ et en Linux embarqué, de la R&amp;D de prothèses chez un fabricant de dispositifs médicaux aux instruments de mesure. A dirigé la préparation d'un produit au règlement européen sur la cyberrésilience (CRA)&nbsp;: SBOM, triage des vulnérabilités, mises à jour signées. Master en ingénierie des dispositifs médicaux&#8239;; certifiée iSAQB&nbsp;CPSA-F en architecture logicielle&#8239;; anglais et français langues maternelles. Expérimentée dans le pilotage d'agents IA de développement sous contrôle humain&nbsp;: décisions de conception, revues de code multi-agents, validation sur cible et approbation des versions.</span>
+      </p>
+
+      <!-- Contact -->
+      <div class="lsection">
+        <h2 class="lsection-title">Contact</h2>
+        <div class="lsection-rule"></div>
+      </div>
+      <ul class="contact-list">
+        <li>
+          <span class="contact-icon" aria-hidden="true">&#9990;</span>
+          <a href="tel:+33609023350">+33 (0)6 09 02 33 50</a>
+        </li>
+        <li>
+          <span class="contact-icon" aria-hidden="true">&#9993;</span>
+          <a href="mailto:holvoet.marion@gmail.com">holvoet.marion@gmail.com</a>
+        </li>
+        <li>
+          <span class="contact-icon" aria-hidden="true">in</span>
+          <a href="https://linkedin.com/in/marion-holvoet-713724140" target="_blank" rel="noopener">linkedin.com/in/marion-holvoet-713724140</a>
+        </li>
+        <li>
+          <span class="contact-icon" aria-hidden="true">&#8962;</span>
+          <span class="lang-en" lang="en">France (Geneva area)</span><span class="lang-fr" lang="fr">France (Grand Genève)</span>
+        </li>
+        <li>
+          <span class="contact-icon contact-icon-sm" aria-hidden="true">CH</span>
+          <span class="lang-en" lang="en">Swiss G permit (cross-border commuter)</span><span class="lang-fr" lang="fr">Permis G (frontalier)</span>
+        </li>
+      </ul>
+
+      <!-- Languages -->
+      <div class="lsection">
+        <h2 class="lsection-title"><span class="lang-en" lang="en">Languages</span><span class="lang-fr" lang="fr">Langues</span></h2>
+        <div class="lsection-rule"></div>
+      </div>
+      <ul class="lang-list">
+        <li>
+          <span class="lang-name"><span class="lang-en" lang="en">English</span><span class="lang-fr" lang="fr">Anglais</span></span>
+          <span class="lang-level"><span class="lang-en" lang="en">Native (bilingual)</span><span class="lang-fr" lang="fr">Langue maternelle (bilingue)</span></span>
+        </li>
+        <li>
+          <span class="lang-name"><span class="lang-en" lang="en">French</span><span class="lang-fr" lang="fr">Français</span></span>
+          <span class="lang-level"><span class="lang-en" lang="en">Native (bilingual)</span><span class="lang-fr" lang="fr">Langue maternelle (bilingue)</span></span>
+        </li>
+        <li>
+          <span class="lang-name"><span class="lang-en" lang="en">German</span><span class="lang-fr" lang="fr">Allemand</span></span>
+          <span class="lang-level"><span class="lang-en" lang="en">Basic (A2)</span><span class="lang-fr" lang="fr">Notions (A2)</span></span>
+        </li>
+      </ul>
+
+      <!-- Certifications -->
+      <div class="lsection">
+        <h2 class="lsection-title">Certifications</h2>
+        <div class="lsection-rule"></div>
+      </div>
+      <div class="cert-sidebar">
+        <h3 class="cert-title"><a href="https://certificates.future-network-cert.com/56605bf8-3f87-4795-b6a8-a35f88ad6722#acc.14ITxLiW" target="_blank" rel="noopener">iSAQB® CPSA-F</a></h3>
+        <div class="cert-sub">
+          <a href="https://www.isaqb.org/certifications/cpsa-certifications/cpsa-foundation-level/" target="_blank" rel="noopener"><span class="lang-en" lang="en">Certified Professional for<br/>Software Architecture<br/>Foundation Level</span><span class="lang-fr" lang="fr">Certified Professional for<br/>Software Architecture<br/>Foundation Level</span></a>
+        </div>
+        <div class="cert-date">
+          <span class="lang-en" lang="en">Issued: September 2024</span>
+          <span class="lang-fr" lang="fr">Obtenue en septembre 2024</span>
+        </div>
+      </div>
+      <div class="cert-sidebar">
+        <h3 class="cert-title"><a href="https://certificates.insead.edu/4696f5c6-5ea6-468b-b1f7-b464df30713d#acc.4ZvbnVOj" target="_blank" rel="noopener">Negotiation Fundamentals</a></h3>
+        <div class="cert-sub">
+          <span class="lang-en" lang="en">INSEAD<br/>Online microcredential</span><span class="lang-fr" lang="fr">INSEAD<br/>Microcertification en ligne</span>
+        </div>
+        <div class="cert-date">
+          <span class="lang-en" lang="en">Issued: November 2026</span>
+          <span class="lang-fr" lang="fr">Obtenue en novembre 2026</span>
+        </div>
+      </div>
+
+      <!-- Key Skills -->
+      <div class="lsection">
+        <h2 class="lsection-title"><span class="lang-en" lang="en">Key Skills</span><span class="lang-fr" lang="fr">Compétences clés</span></h2>
+        <div class="lsection-rule"></div>
+      </div>
+      <ul class="skill-list">
+        <li><span class="skill-bullet" aria-hidden="true">&#9632;</span><span class="lang-en" lang="en">C++ | Go | Python | OOP</span><span class="lang-fr" lang="fr">C++ | Go | Python | POO</span></li>
+        <li><span class="skill-bullet" aria-hidden="true">&#9632;</span><span class="lang-en" lang="en">Software architecture | arc42</span><span class="lang-fr" lang="fr">Architecture logicielle | arc42</span></li>
+        <li><span class="skill-bullet" aria-hidden="true">&#9632;</span><span class="lang-en" lang="en">System design | UML</span><span class="lang-fr" lang="fr">Conception système | UML</span></li>
+        <li><span class="skill-bullet" aria-hidden="true">&#9632;</span><span class="lang-en" lang="en">Embedded Linux</span><span class="lang-fr" lang="fr">Linux embarqué</span></li>
+        <li><span class="skill-bullet" aria-hidden="true">&#9632;</span>CMake | Git | Docker</li>
+        <li><span class="skill-bullet" aria-hidden="true">&#9632;</span>Yocto | RAUC | Mender</li>
+        <li><span class="skill-bullet" aria-hidden="true">&#9632;</span><span class="lang-en" lang="en">REST API | HTTPS</span><span class="lang-fr" lang="fr">API REST | HTTPS</span></li>
+        <li><span class="skill-bullet" aria-hidden="true">&#9632;</span>SCPI | VXI-11</li>
+        <li><span class="skill-bullet" aria-hidden="true">&#9632;</span>GoogleTest | Pytest | CI/CD</li>
+        <li><span class="skill-bullet" aria-hidden="true">&#9632;</span><span class="lang-en" lang="en">Static analysis | Sanitizers | Code coverage</span><span class="lang-fr" lang="fr">Analyse statique | Sanitizers | Couverture de code</span></li>
+        <li><span class="skill-bullet" aria-hidden="true">&#9632;</span>SBOM | CycloneDX | CRA</li>
+        <li><span class="skill-bullet" aria-hidden="true">&#9632;</span>Qt | Svelte | HDF5</li>
+      </ul>
+
+      <!-- Personal Traits -->
+      <div class="lsection">
+        <h2 class="lsection-title"><span class="lang-en" lang="en">Personal Traits</span><span class="lang-fr" lang="fr">Qualités personnelles</span></h2>
+        <div class="lsection-rule"></div>
+      </div>
+      <ul class="skill-list">
+        <li><span class="skill-bullet" aria-hidden="true">&#9632;</span><span class="lang-en" lang="en">Positive mindset</span><span class="lang-fr" lang="fr">Esprit positif</span></li>
+        <li><span class="skill-bullet" aria-hidden="true">&#9632;</span><span class="lang-en" lang="en">Solution-oriented</span><span class="lang-fr" lang="fr">Orientée solutions</span></li>
+        <li><span class="skill-bullet" aria-hidden="true">&#9632;</span><span class="lang-en" lang="en">Independent and hardworking</span><span class="lang-fr" lang="fr">Autonome et travailleuse</span></li>
+        <li><span class="skill-bullet" aria-hidden="true">&#9632;</span><span class="lang-en" lang="en">Clear communicator</span><span class="lang-fr" lang="fr">Communication claire</span></li>
+        <li><span class="skill-bullet" aria-hidden="true">&#9632;</span><span class="lang-en" lang="en">Fast learner</span><span class="lang-fr" lang="fr">Facilité d'apprentissage</span></li>
+        <li><span class="skill-bullet" aria-hidden="true">&#9632;</span><span class="lang-en" lang="en">Quality-focused</span><span class="lang-fr" lang="fr">Axée sur la qualité</span></li>
+        <li><span class="skill-bullet" aria-hidden="true">&#9632;</span><span class="lang-en" lang="en">Collaborative team player</span><span class="lang-fr" lang="fr">Esprit d'équipe</span></li>
+      </ul>
+
+    </aside>
+
+    <!-- ─────────────────── RIGHT COLUMN ────────────────────── -->
+    <main class="right-col">
+
+      <!-- Professional Experience -->
+      <div class="rsection">
+        <div class="rsection-head">
+          <span class="rsection-bar"></span>
+          <h2 class="rsection-title">
+            <span class="lang-en" lang="en">Professional Experience</span><span class="lang-fr" lang="fr">Expérience professionnelle</span>
+          </h2>
+        </div>
+        <div class="rsection-rule"></div>
+      </div>
+
+      <div class="exp-entry">
+  <div class="exp-header">
+    <h3 class="exp-title">
+      <span class="lang-en" lang="en">Software Engineer</span><span class="lang-fr" lang="fr">Ingénieure logiciel</span>
+    </h3>
+    <span class="exp-dates">
+      <span class="lang-en" lang="en">October 2023 – Present</span><span class="lang-fr" lang="fr">Octobre 2023 – aujourd'hui</span>
+    </span>
+  </div>
+  <div class="exp-company"><span class="lang-en" lang="en"><a href="https://www.metrolab.com" target="_blank" rel="noopener">Metrolab Technology SA</a> | Switzerland</span><span class="lang-fr" lang="fr"><a href="https://www.metrolab.com" target="_blank" rel="noopener">Metrolab Technology SA</a> | Suisse</span></div>
+  <ul class="exp-desc">
+    <li>
+      <span class="lang-en" lang="en">Designed and built the C++ control layer of a quantum optical magnetometer (measurement orchestration, laser safety policies, REST/SSE APIs, Avahi discovery, lock-free concurrency) and its hardware-independent test architecture (deterministic firmware emulation, end-to-end tests, CI/CD).</span>
+      <span class="lang-fr" lang="fr">Conception et réalisation de la couche de contrôle C++ d'un magnétomètre optique quantique (orchestration des mesures, politiques de sécurité laser, API REST/SSE, découverte de services Avahi, programmation concurrente sans verrou) et de son architecture de test indépendante du matériel (émulation déterministe du micrologiciel, tests de bout en bout, CI/CD).</span>
+    </li>
+    <li>
+      <span class="lang-en" lang="en">Developed the Yocto-based embedded Linux platform of an NMR teslameter up to its first official release: RAUC A/B updates with rollback; optimized boot and power-down times. Owned the release go/no-go decision.</span>
+      <span class="lang-fr" lang="fr">Développement de la plateforme Linux embarquée (Yocto) d'un teslamètre RMN jusqu'à sa première version officielle&nbsp;: mises à jour A/B avec RAUC et rollback&#8239;; optimisation des temps de démarrage et d'extinction. Responsable de la décision de mise en production (go/no-go).</span>
+    </li>
+    <li>
+      <span class="lang-en" lang="en">Led EU Cyber Resilience Act (CRA) readiness for the NMR teslameter: cybersecurity risk assessment, CycloneDX SBOMs from the build, vulnerability triage, signed system update bundles (in-house CA, release key on a hardware token), and key-only SSH access.</span>
+      <span class="lang-fr" lang="fr">Pilotage de la préparation du teslamètre RMN au règlement européen sur la cyberrésilience (Cyber Resilience Act, CRA)&nbsp;: évaluation des risques de cybersécurité, SBOM CycloneDX générés par le build, triage des vulnérabilités, paquets de mise à jour système signés (autorité de certification interne, clé de signature sur jeton matériel) et accès SSH par clé uniquement.</span>
+    </li>
+    <li>
+      <span class="lang-en" lang="en">Authored the arc42 architecture documentation of a new platform for future instruments, defining its architectural decisions, system boundaries, scalability strategies, and UML design models.</span>
+      <span class="lang-fr" lang="fr">Rédaction de la documentation d'architecture arc42 d'une nouvelle plateforme pour les futurs instruments, avec définition de ses décisions d'architecture, du périmètre du système, des stratégies d'évolutivité et des modèles UML de conception.</span>
+    </li>
+    <li>
+      <span class="lang-en" lang="en">Developed a Qt 6 touchscreen application: concurrency, a multi-client lock policy, and automated testing of all SCPI commands.</span>
+      <span class="lang-fr" lang="fr">Développement d'une application tactile Qt 6&nbsp;: gestion de la concurrence, politique de verrouillage multi-clients et tests automatisés de toutes les commandes SCPI.</span>
+    </li>
+    <li>
+      <span class="lang-en" lang="en">Implemented C++ signal processing (Boost, Eigen); extended a cross-platform C++/Qt application (Linux, Windows, macOS on ARM and x86).</span>
+      <span class="lang-fr" lang="fr">Implémentation de traitements du signal en C++ (Boost, Eigen)&#8239;; extension d'une application C++/Qt multiplateforme (Linux, Windows, macOS sur ARM et x86).</span>
+    </li>
+    <li>
+      <span class="lang-en" lang="en">Designed GitLab CI/CD pipelines and Docker build environments from Yocto SDK toolchains; administered GitLab.</span>
+      <span class="lang-fr" lang="fr">Conception de pipelines GitLab CI/CD et d'environnements de build Docker à partir des chaînes d'outils du SDK Yocto&#8239;; administration de GitLab.</span>
+    </li>
+  </ul>
+</div>
+
+      <div class="exp-entry">
+  <div class="exp-header">
+    <h3 class="exp-title">
+      <span class="lang-en" lang="en">Software Engineer</span><span class="lang-fr" lang="fr">Ingénieure logiciel</span>
+    </h3>
+    <span class="exp-dates">
+      <span class="lang-en" lang="en">April 2021 – September 2023</span><span class="lang-fr" lang="fr">Avril 2021 – septembre 2023</span>
+    </span>
+  </div>
+  <div class="exp-company"><span class="lang-en" lang="en"><a href="https://www.spacetek.ch" target="_blank" rel="noopener">Spacetek Technology AG</a> | Switzerland</span><span class="lang-fr" lang="fr"><a href="https://www.spacetek.ch" target="_blank" rel="noopener">Spacetek Technology AG</a> | Suisse</span></div>
+  <ul class="exp-desc">
+    <li>
+      <span class="lang-en" lang="en">Developed embedded software in C and C++ (CMake) for a scientific measurement instrument; built custom Yocto Linux images with OTA updates via Mender.</span>
+      <span class="lang-fr" lang="fr">Développement de logiciels embarqués en C et C++ (CMake) pour un instrument de mesure scientifique&#8239;; création d'images Linux Yocto personnalisées avec mises à jour OTA via Mender.</span>
+    </li>
+    <li>
+      <span class="lang-en" lang="en">Implemented REST APIs in Go over HTTPS; managed an HDF5-based data lake.</span>
+      <span class="lang-fr" lang="fr">Implémentation d'API REST en Go sur HTTPS&#8239;; gestion d'un lac de données HDF5.</span>
+    </li>
+    <li>
+      <span class="lang-en" lang="en">Wrote real-time signal processing for noisy signals in Python and C++; created the instrument's SDK.</span>
+      <span class="lang-fr" lang="fr">Traitement du signal en temps réel pour des signaux bruités en Python et C++&#8239;; création du SDK de l'instrument.</span>
+    </li>
+    <li>
+      <span class="lang-en" lang="en">Delivered user interfaces in Qt (C++) and Svelte (JavaScript).</span>
+      <span class="lang-fr" lang="fr">Réalisation d'interfaces utilisateur en Qt (C++) et Svelte (JavaScript).</span>
+    </li>
+    <li>
+      <span class="lang-en" lang="en">Added automated tests (GoogleTest, Pytest); maintained GitLab CI/CD pipelines.</span>
+      <span class="lang-fr" lang="fr">Ajout de tests automatisés (GoogleTest, Pytest)&#8239;; maintenance des pipelines GitLab CI/CD.</span>
+    </li>
+  </ul>
+</div>
+
+      <div class="exp-entry">
+  <div class="exp-header">
+    <h3 class="exp-title">
+      <span class="lang-en" lang="en">Research Engineer</span><span class="lang-fr" lang="fr">Ingénieure de recherche</span>
+    </h3>
+    <span class="exp-dates">
+      <span class="lang-en" lang="en">September 2020 – March 2021</span><span class="lang-fr" lang="fr">Septembre 2020 – mars 2021</span>
+    </span>
+  </div>
+  <div class="exp-company"><span class="lang-en" lang="en"><a href="https://www.ottobock.com" target="_blank" rel="noopener">Ottobock</a> | Germany</span><span class="lang-fr" lang="fr"><a href="https://www.ottobock.com" target="_blank" rel="noopener">Ottobock</a> | Allemagne</span></div>
+  <ul class="exp-desc">
+    <li>
+      <span class="lang-en" lang="en">Developed closed-loop motor control for high-end prostheses (C++, Python, Node.js).</span>
+      <span class="lang-fr" lang="fr">Développement de la commande en boucle fermée des moteurs de prothèses haut de gamme (C++, Python, Node.js).</span>
+    </li>
+    <li>
+      <span class="lang-en" lang="en">Implemented data acquisition from a sensor network (temperature, pressure, and current over Modbus and I<sup>2</sup>C), with machine-learning-based analysis.</span>
+      <span class="lang-fr" lang="fr">Mise en place de l'acquisition de données d'un réseau de capteurs (température, pression et courant via Modbus et I<sup>2</sup>C), avec analyse par apprentissage automatique (machine learning).</span>
+    </li>
+  </ul>
+</div>
+
+      <div class="exp-entry">
+  <div class="exp-header">
+    <h3 class="exp-title">
+      <span class="lang-en" lang="en">Software Engineering Intern</span><span class="lang-fr" lang="fr">Stagiaire en ingénierie logicielle</span>
+    </h3>
+    <span class="exp-dates">
+      <span class="lang-en" lang="en">February – August 2020</span><span class="lang-fr" lang="fr">Février – août 2020</span>
+    </span>
+  </div>
+  <div class="exp-company"><span class="lang-en" lang="en"><a href="https://www.ottobock.com" target="_blank" rel="noopener">Ottobock</a> | Germany</span><span class="lang-fr" lang="fr"><a href="https://www.ottobock.com" target="_blank" rel="noopener">Ottobock</a> | Allemagne</span></div>
+  <ul class="exp-desc">
+    <li>
+      <span class="lang-en" lang="en">Built a Python GUI for a large-format 3D printer: extrusion calibration, pressure sensor monitoring, and stepper motor control over Bluetooth to an ARM M4 microcontroller (C++).</span>
+      <span class="lang-fr" lang="fr">Réalisation d'une interface graphique Python pour une imprimante 3D grand format&nbsp;: calibrage de l'extrusion, surveillance du capteur de pression et commande du moteur pas à pas via Bluetooth vers un microcontrôleur ARM&#8239;M4 (C++).</span>
+    </li>
+  </ul>
+</div>
+
+      <div class="exp-entry">
+  <div class="exp-header">
+    <h3 class="exp-title">
+      <span class="lang-en" lang="en">Research Intern</span><span class="lang-fr" lang="fr">Stagiaire de recherche</span>
+    </h3>
+    <span class="exp-dates">
+      <span class="lang-en" lang="en">April – July 2019</span><span class="lang-fr" lang="fr">Avril – juillet 2019</span>
+    </span>
+  </div>
+  <div class="exp-company"><span class="lang-en" lang="en"><a href="https://www.inria.fr" target="_blank" rel="noopener">Inria</a> – <a href="https://www.lirmm.fr" target="_blank" rel="noopener">LIRMM</a> | France</span><span class="lang-fr" lang="fr"><a href="https://www.inria.fr" target="_blank" rel="noopener">Inria</a> – <a href="https://www.lirmm.fr" target="_blank" rel="noopener">LIRMM</a> | France</span></div>
+  <ul class="exp-desc">
+    <li>
+      <span class="lang-en" lang="en">Developed a smartwatch application (Tizen) for data acquisition; quantified and analyzed tremor in Parkinson's disease.</span>
+      <span class="lang-fr" lang="fr">Développement d'une application pour montre connectée (Tizen) dédiée à l'acquisition de données&#8239;; quantification et analyse du tremblement parkinsonien.</span>
+    </li>
+  </ul>
+</div>
+
+      <!-- Education -->
+      <div class="rsection">
+        <div class="rsection-head">
+          <span class="rsection-bar"></span>
+          <h2 class="rsection-title">
+            <span class="lang-en" lang="en">Education</span><span class="lang-fr" lang="fr">Formation</span>
+          </h2>
+        </div>
+        <div class="rsection-rule"></div>
+      </div>
+
+      <div class="edu-entry">
+  <div class="edu-header">
+    <h3 class="edu-degree">
+      <span class="lang-en" lang="en">M.Eng. Biomedical / Medical Device Engineering</span><span class="lang-fr" lang="fr">M.Eng. Génie biomédical / Ingénierie des dispositifs médicaux</span>
+    </h3>
+    <span class="edu-year">2015 – 2020</span>
+  </div>
+  <div class="edu-institution"><span class="lang-en" lang="en"><a href="https://www.umontpellier.fr" target="_blank" rel="noopener">Montpellier University</a> &nbsp;|&nbsp; France</span><span class="lang-fr" lang="fr"><a href="https://www.umontpellier.fr" target="_blank" rel="noopener">Université de Montpellier</a> &nbsp;|&nbsp; France</span></div>
+  <div class="edu-desc">
+    <span class="lang-en" lang="en">Master of Engineering in Medical Device Engineering – Digital Sciences for Health. Specialized in Health Device Engineering.</span><span class="lang-fr" lang="fr">Master of Engineering en ingénierie des dispositifs médicaux – Sciences numériques pour la santé. Spécialisation en ingénierie des dispositifs de santé.</span>
+  </div>
+</div>
+
+      <div class="edu-entry">
+  <div class="edu-header">
+    <h3 class="edu-degree">
+      <span class="lang-en" lang="en">B.Sc. Electronic Engineering</span><span class="lang-fr" lang="fr">Licence en génie électronique</span>
+    </h3>
+    <span class="edu-year">2015 – 2018</span>
+  </div>
+  <div class="edu-institution"><span class="lang-en" lang="en"><a href="https://www.umontpellier.fr" target="_blank" rel="noopener">Montpellier University</a> &nbsp;|&nbsp; France</span><span class="lang-fr" lang="fr"><a href="https://www.umontpellier.fr" target="_blank" rel="noopener">Université de Montpellier</a> &nbsp;|&nbsp; France</span></div>
+  <div class="edu-desc">
+    <span class="lang-en" lang="en">Bachelor's degree in Electronic Engineering. Capstone: STM32-controlled spider robot (mechanics, electronics, and firmware).</span><span class="lang-fr" lang="fr">Licence en génie électronique. Projet de fin d'études&nbsp;: robot araignée piloté par STM32 (mécanique, électronique et firmware).</span>
+  </div>
+</div>
+
+      <!-- Certifications -->
+      <div class="rsection">
+        <div class="rsection-head">
+          <span class="rsection-bar"></span>
+          <h2 class="rsection-title">Certifications</h2>
+        </div>
+        <div class="rsection-rule"></div>
+      </div>
+
+      <div class="cert-right-entry">
+  <div class="cert-right-header">
+    <h3 class="cert-right-title">
+      <a href="https://certificates.future-network-cert.com/56605bf8-3f87-4795-b6a8-a35f88ad6722#acc.14ITxLiW" target="_blank" rel="noopener"><span class="lang-en" lang="en">iSAQB® Certified Professional for Software Architecture</span><span class="lang-fr" lang="fr">iSAQB® Certified Professional for Software Architecture</span></a>
+    </h3>
+    <span class="cert-right-date">
+      <span class="lang-en" lang="en">September 2024</span><span class="lang-fr" lang="fr">Septembre 2024</span>
+    </span>
+  </div>
+  <div class="cert-right-sub">
+    <a href="https://www.isaqb.org/certifications/cpsa-certifications/cpsa-foundation-level/" target="_blank" rel="noopener"><span class="lang-en" lang="en">Foundation Level (CPSA-F)</span><span class="lang-fr" lang="fr">Foundation Level (CPSA-F)</span></a>
+  </div>
+  <ul class="cert-right-desc">
+    <li>
+      <span class="lang-en" lang="en">Software architecture fundamentals; role and tasks of the software architect</span>
+      <span class="lang-fr" lang="fr">Fondamentaux de l'architecture logicielle&#8239;; rôle et missions de l'architecte logiciel</span>
+    </li>
+    <li>
+      <span class="lang-en" lang="en">Architecture requirements and goals, including quality goals</span>
+      <span class="lang-fr" lang="fr">Exigences et objectifs d'architecture, dont les objectifs de qualité</span>
+    </li>
+    <li>
+      <span class="lang-en" lang="en">Components, building blocks, interfaces, and dependencies</span>
+      <span class="lang-fr" lang="fr">Composants, briques logicielles, interfaces et dépendances</span>
+    </li>
+    <li>
+      <span class="lang-en" lang="en">Cross-cutting concerns and technical concepts</span>
+      <span class="lang-fr" lang="fr">Aspects transverses et concepts techniques</span>
+    </li>
+    <li>
+      <span class="lang-en" lang="en">Documentation and communication of architectures</span>
+      <span class="lang-fr" lang="fr">Documentation et communication des architectures</span>
+    </li>
+  </ul>
+</div>
+
+      <div class="cert-right-entry">
+  <div class="cert-right-header">
+    <h3 class="cert-right-title">
+      <a href="https://certificates.insead.edu/4696f5c6-5ea6-468b-b1f7-b464df30713d#acc.4ZvbnVOj" target="_blank" rel="noopener"><span class="lang-en" lang="en">Negotiation Fundamentals</span><span class="lang-fr" lang="fr">Negotiation Fundamentals</span></a>
+    </h3>
+    <span class="cert-right-date">
+      <span class="lang-en" lang="en">November 2026</span><span class="lang-fr" lang="fr">Novembre 2026</span>
+    </span>
+  </div>
+  <div class="cert-right-sub">
+    <span class="lang-en" lang="en">INSEAD – Online microcredential</span><span class="lang-fr" lang="fr">INSEAD – Microcertification en ligne</span>
+  </div>
+  <ul class="cert-right-desc">
+    <li>
+      <span class="lang-en" lang="en">Core negotiation concepts across theoretical, cognitive, and strategic dimensions</span>
+      <span class="lang-fr" lang="fr">Concepts clés de la négociation&nbsp;: dimensions théoriques, cognitives et stratégiques</span>
+    </li>
+    <li>
+      <span class="lang-en" lang="en">Actionable techniques to improve negotiating behavior and outcomes</span>
+      <span class="lang-fr" lang="fr">Techniques concrètes pour améliorer les comportements et les résultats en négociation</span>
+    </li>
+    <li>
+      <span class="lang-en" lang="en">Analytical thinking, persuasion, and self-awareness</span>
+      <span class="lang-fr" lang="fr">Esprit d'analyse, persuasion et conscience de soi</span>
+    </li>
+  </ul>
+</div>
+
+      <!-- Hobbies -->
+      <div class="rsection">
+        <div class="rsection-head">
+          <span class="rsection-bar"></span>
+          <h2 class="rsection-title">
+            <span class="lang-en" lang="en">Hobbies</span><span class="lang-fr" lang="fr">Loisirs</span>
+          </h2>
+        </div>
+        <div class="rsection-rule"></div>
+      </div>
+      <p class="small-text" style="margin-top:6px;">
+        <span class="lang-en" lang="en">Rock climbing &middot;  Hiking &middot;  Paragliding &middot;  Skiing / snowboarding &middot;  Drumming</span>
+        <span class="lang-fr" lang="fr">Escalade &nbsp;·&nbsp; Randonnée &nbsp;·&nbsp; Parapente &nbsp;·&nbsp; Ski / snowboard &nbsp;·&nbsp; Batterie</span>
+      </p>
+
+      <!-- Other -->
+      <div class="rsection">
+        <div class="rsection-head">
+          <span class="rsection-bar"></span>
+          <h2 class="rsection-title">
+            <span class="lang-en" lang="en">Other</span><span class="lang-fr" lang="fr">Autres</span>
+          </h2>
+        </div>
+        <div class="rsection-rule"></div>
+      </div>
+      <p class="small-text" style="margin-top:6px;">
+        <span class="lang-en" lang="en"><b>Nationalities:</b> France, New Zealand, United States of America.<br/><b>Permits:</b> Driver's license.</span>
+        <span class="lang-fr" lang="fr"><b>Nationalités&nbsp;:</b> France, Nouvelle-Zélande, États-Unis d'Amérique.<br/><b>Permis&nbsp;:</b> Permis de conduire.</span>
+      </p>
+
+    </main>
+  </div><!-- .body -->
+
+</div><!-- .page -->
+
+  <div id="inapp-banner" role="status" style="display:none;position:fixed;bottom:0;left:0;right:0;background:#12343B;color:#fff;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:9pt;padding:12px 16px;z-index:9999;align-items:center;justify-content:space-between;gap:12px;">
+    <span><span class="lang-en" lang="en">To save as PDF, open this page in your browser from the app&#8217;s &#8943; menu, then tap PDF again.</span><span class="lang-fr" lang="fr">Pour enregistrer en PDF, ouvrez cette page dans votre navigateur depuis le menu &#8943; de l'application, puis touchez de nouveau PDF.</span></span>
+    <button type="button" onclick="document.getElementById('inapp-banner').style.display='none'" style="background:transparent;border:1px solid rgba(255,255,255,0.5);color:#fff;padding:4px 10px;border-radius:4px;cursor:pointer;font-family:inherit;font-size:9pt;white-space:nowrap;"><span class="lang-en" lang="en">Got it</span><span class="lang-fr" lang="fr">Compris</span></button>
+  </div>
+
+<script>
+  let currentLang = 'en';
+  function downloadPDF() {
+    const ua = navigator.userAgent || '';
+    const inApp = /FBAN|FBAV|Instagram|LinkedInApp|Twitter|Snapchat|Line\/|MicroMessenger/.test(ua);
+    if (inApp) {
+      const banner = document.getElementById('inapp-banner');
+      banner.style.display = 'flex';
+    } else {
+      window.print();
+    }
+  }
+  // The CSS shows the spans of the language named by <html lang>; the button offers the other one.
+  function setLang(lang) {
+    currentLang = lang;
+    document.documentElement.lang = lang;
+    const btn = document.getElementById('lang-btn');
+    btn.textContent = lang === 'en' ? 'FR' : 'EN';
+    btn.lang = lang === 'en' ? 'fr' : 'en';
+    btn.setAttribute('aria-label', lang === 'en' ? 'Version française' : 'English version');
+  }
+  function toggleLang() {
+    setLang(currentLang === 'en' ? 'fr' : 'en');
+    // Keep the language in the address so a copied link opens in it (?lang=fr)
+    try {
+      const url = new URL(window.location.href);
+      if (currentLang === 'fr') url.searchParams.set('lang', 'fr'); else url.searchParams.delete('lang');
+      if (url.hash === '#fr') url.hash = '';
+      history.replaceState(null, '', url);
+    } catch (e) { /* some file:// pages refuse replaceState: the switch still works */ }
+  }
+  if (new URLSearchParams(window.location.search).get('lang') === 'fr' || window.location.hash === '#fr') {
+    setLang('fr');
+  }
+  // Saved PDFs are named after the document title: one name per language
+  let titleBeforePrint = document.title;
+  window.addEventListener('beforeprint', () => {
+    titleBeforePrint = document.title;
+    document.title = 'Marion_Holvoet_CV_' + currentLang.toUpperCase();
+  });
+  window.addEventListener('afterprint', () => { document.title = titleBeforePrint; });
+</script>
+</body>
+
+</html>

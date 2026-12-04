@@ -1,0 +1,308 @@
+\documentclass[a4paper,10pt]{article}
+
+% ─── Packages ────────────────────────────────────────────────────────────────
+\usepackage[a4paper, top=1.5cm, bottom=1.5cm, left=1.2cm, right=1.8cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[scaled=0.93]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{amssymb}
+\usepackage{silence}
+\WarningFilter{latex}{Command \showhyphens}
+\usepackage{microtype}
+\linespread{1.10}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{tabularx}
+\usepackage{parskip}
+\usepackage{hyperref}
+\usepackage{fontawesome5}
+\usepackage{paracol}
+
+% ─── Colours ─────────────────────────────────────────────────────────────────
+\definecolor{headerbg}{HTML}{12343B}     % deep teal-navy (header)
+\definecolor{accent}{HTML}{0F7F74}       % vivid medical teal
+\definecolor{accentlight}{HTML}{7DC8C2}  % soft teal for rules
+\definecolor{sidebarbg}{HTML}{EAF4F3}    % very light teal tint
+\definecolor{dark}{HTML}{1C2B2B}         % near-black for body text
+\definecolor{muted}{HTML}{4A6E6A}        % muted teal-grey
+
+% ─── Hyperref setup ──────────────────────────────────────────────────────────
+\hypersetup{colorlinks=false, hidelinks}
+
+% ─── No page numbers ─────────────────────────────────────────────────────────
+\pagestyle{empty}
+
+% ─── Allow TeX more stretch to avoid overfull boxes ──────────────────────────
+\setlength{\emergencystretch}{3em}
+
+% ─── Helper macros ───────────────────────────────────────────────────────────
+% Section heading for the RIGHT column — accent bar left + rule
+\newcommand{\rsection}[1]{%
+  \vspace{12pt}%
+  \noindent{\color{accent}\vrule width 4pt height 1.15em depth 0.25ex}\hspace{8pt}{\large\bfseries\color{dark} #1}\\[-6pt]%
+  {\color{accentlight}\rule{\linewidth}{0.7pt}}%
+  \vspace{5pt}%
+}
+
+% Section heading for the LEFT column — uppercase small caps style
+\newcommand{\lsection}[1]{%
+  \vspace{6pt}%
+  {\footnotesize\bfseries\color{accent}\MakeUppercase{#1}}\\[-3pt]%
+  {\color{accentlight}\rule{\linewidth}{0.5pt}}%
+  \vspace{3pt}%
+}
+
+% Experience entry
+\newcommand{\expentry}[4]{%
+  % #1 = Job title  #2 = Company | Country  #3 = Dates  #4 = description
+  \noindent{\bfseries\color{accent} #1}\hfill{\small\color{muted}\textit{#3}}\\
+  {\small\bfseries\color{dark} #2}%
+  \ifx&#4&\else
+    \vspace{3pt}\begin{itemize}[leftmargin=1.4em, itemsep=2pt, topsep=2pt, parsep=0pt]
+      #4
+    \end{itemize}
+  \fi
+  \vspace{7pt}%
+}
+
+% Education entry
+\newcommand{\eduentry}[4]{%
+  % #1 = Degree  #2 = Institution | Country  #3 = Year  #4 = description
+  \noindent{\bfseries\color{dark} #1}\hfill{\small\color{muted}\textit{#3}}\\
+  {\small\color{muted} #2}%
+  \ifx&#4&\else
+    \vspace{2pt}{\small\color{dark} #4}%
+  \fi
+  \vspace{7pt}%
+}
+
+% Additional certification, LEFT column (same look as the iSAQB sidebar block)
+\newcommand{\lcertitem}[3]{%
+  % #1 = Title  #2 = Issuer / type  #3 = Date
+  \par\vspace{5pt}%
+  {\small\color{dark}\textbf{#1}\par
+  \vspace{1pt}%
+  \color{muted}#2\\[2pt]
+  \textit{Issued: #3}\par}%
+}
+
+% Additional certification, RIGHT column (same look as the iSAQB entry, no bullets)
+\newcommand{\certentry}[4]{%
+  % #1 = Title  #2 = Issuer / type  #3 = Date  #4 = description items (may be empty)
+  \vspace{4pt}%
+  \noindent{\bfseries\color{accent} #1}\hfill{\small\color{muted}\textit{#3}}\\
+  {\small\bfseries\color{dark} #2}\par
+  \ifx&#4&\else
+    \vspace{2pt}\begin{itemize}[leftmargin=1.4em, itemsep=2pt, topsep=2pt, parsep=0pt]
+      {\small\color{dark} #4}
+    \end{itemize}
+  \fi
+  \vspace{4pt}%
+}
+
+% Skill row — coloured square bullet
+\newcommand{\skillitem}[1]{%
+  \noindent{\color{accent}\footnotesize$\blacksquare$}\hspace{5pt}{\small\color{dark} #1}\par\vspace{1pt}%
+}
+
+% Language row
+\newcommand{\langitem}[2]{%
+  \noindent{\small\bfseries\color{dark} #1}\hspace*{\fill}{\small\color{muted} #2}\par\vspace{2pt}%
+}
+
+% ─── Document ────────────────────────────────────────────────────────────────
+\begin{document}
+
+% ═══════════════════════════════════════════════════════════════════════
+%  HEADER
+% ═══════════════════════════════════════════════════════════════════════
+\begin{tikzpicture}[remember picture, overlay]
+  \fill[headerbg] (current page.north west) rectangle ++(\paperwidth, -2.8cm);
+  % Accent teal strip along bottom of header
+  \fill[accent] (current page.north west) ++(0,-2.7cm) rectangle ++(\paperwidth, -0.12cm);
+\end{tikzpicture}
+
+\vspace{-1.5cm}%
+\noindent
+\makebox[\textwidth][l]{%
+  \hspace{0.4cm}%
+  \begin{minipage}[c]{1.8cm}
+    \centering
+    \begin{tikzpicture}[baseline=(current bounding box.center)]
+      \begin{scope}
+        \clip (0,0) circle (0.85cm);
+        \node[inner sep=0] at (0,0) {\includegraphics[width=1.7cm]{resources/photo}};
+      \end{scope}
+      \draw[accent, line width=1.8pt] (0,0) circle (0.85cm);
+    \end{tikzpicture}
+  \end{minipage}%
+  \hspace{0.5cm}%
+  \begin{minipage}[c]{0.72\textwidth}
+    \raggedright
+    {\Huge\bfseries\color{white} Marion Holvoet}\\[5pt]
+    \raisebox{0.6ex}{\color{accentlight}\rule{4cm}{0.8pt}}\\[4pt]
+    {\Large\color{white!85!headerbg} Software Engineer\ \textbar\ Architecture \& MedTech Systems}
+  \end{minipage}%f
+}%
+\vspace{1.2cm}
+
+% ═══════════════════════════════════════════════════════════════════════
+%  TWO-COLUMN BODY (paracol: 35% left | 65% right)
+% ═══════════════════════════════════════════════════════════════════════
+\columnratio{0.33}
+\setlength{\columnsep}{0.6cm}
+\begin{paracol}{2}
+\setlength{\parskip}{0pt}\setlength{\parindent}{0pt}
+
+% ───────────────────────────────────────────────
+%  LEFT COLUMN
+% ───────────────────────────────────────────────
+\backgroundcolor{c[0](1pt,1pt)(0.5\columnsep,1pt)}{sidebarbg}
+
+% -- Profile ------------------------------------------------
+\lsection{Profile}
+{\small\color{dark}
+Software engineer with industry experience since 2020, mainly in C++
+and embedded Linux, from prosthetics R\&D at a medical-device manufacturer
+to measurement instruments. Led a product's cybersecurity readiness for the
+EU Cyber Resilience Act (CRA): SBOMs, vulnerability triage, signed updates.
+Master's in Medical Device Engineering; iSAQB\,CPSA-F certified in software
+architecture; native English and French.
+Experienced in directing AI coding agents under human control: design decisions,
+multi-agent code reviews, on-target validation, and release sign-off.\par\vspace{4pt}
+}
+
+% -- Contact ------------------------------------------------
+\lsection{Contact}
+\noindent{\small\faPhone\ +33\,(0)6\,09\,02\,33\,50}\par
+\vspace{2pt}%
+\noindent{\small\faEnvelope\ \href{mailto:holvoet.marion@gmail.com}{holvoet.marion@gmail.com}}\par
+\vspace{2pt}%
+\noindent{\small\faLinkedin\ \href{https://linkedin.com/in/marion-holvoet-713724140}{linkedin.com/in/marion-holvoet-713724140}}\par
+\vspace{2pt}%
+\noindent{\small\faMapMarker\ France (Geneva area)}\par
+\vspace{2pt}%
+\noindent{\small\faIdCard\ Swiss G permit (cross-border commuter)}\par
+
+% -- Languages ----------------------------------------------
+\lsection{Languages}
+\langitem{English}{Native (bilingual)}
+\langitem{French}{Native (bilingual)}
+\langitem{German}{Basic (A2)}
+
+% -- Certifications -----------------------------------------
+\lsection{Certifications}
+\lcertitem{iSAQB\textregistered{} CPSA-F}{Certified Professional for\\Software Architecture\\Foundation Level}{September 2024}
+\lcertitem{Negotiation Fundamentals}{INSEAD\\Online microcredential}{November 2026}
+
+% -- Key Skills ---------------------------------------------
+\lsection{Key Skills}
+\skillitem{C++ | Go | Python | OOP}
+\skillitem{Software architecture | arc42}
+\skillitem{System design | UML}
+\skillitem{Embedded Linux}
+\skillitem{CMake | Git | Docker}
+\skillitem{Yocto | RAUC | Mender}
+\skillitem{REST API | HTTPS}
+\skillitem{SCPI | VXI-11}
+\skillitem{GoogleTest | Pytest | CI/CD}
+\skillitem{Static analysis | Sanitizers | Code coverage}
+\skillitem{SBOM | CycloneDX | CRA}
+\skillitem{Qt | Svelte | HDF5}
+
+% -- Personal Traits ----------------------------------------
+\lsection{Personal Traits}
+\skillitem{Positive mindset}
+\skillitem{Solution-oriented}
+\skillitem{Independent and hardworking}
+\skillitem{Clear communicator}
+\skillitem{Fast learner}
+\skillitem{Quality-focused}
+\skillitem{Collaborative team player}
+
+% ───────────────────────────────────────────────
+%  RIGHT COLUMN
+% ───────────────────────────────────────────────
+\switchcolumn
+
+% -- Professional Experience --------------------------------
+\rsection{Professional Experience}
+
+\expentry{Software Engineer}{Metrolab Technology SA\,|\,Switzerland}{October 2023 -- Present}{%
+  \item Designed and built the C++ control layer of a quantum optical magnetometer (measurement orchestration, laser safety policies, REST/SSE APIs, Avahi discovery, lock-free concurrency) and its hardware-independent test architecture (deterministic firmware emulation, end-to-end tests, CI/CD).
+  \item Developed the Yocto-based embedded Linux platform of an NMR teslameter up to its first official release: RAUC A/B updates with rollback; optimized boot and power-down times. Owned the release go/no-go decision.
+  \item Led EU Cyber Resilience Act (CRA) readiness for the NMR teslameter: cybersecurity risk assessment, CycloneDX SBOMs from the build, vulnerability triage, signed system update bundles (in-house CA, release key on a hardware token), and key-only SSH access.
+  \item Authored the arc42 architecture documentation of a new platform for future instruments, defining its architectural decisions, system boundaries, scalability strategies, and UML design models.
+  \item Developed a Qt 6 touchscreen application: concurrency, a multi-client lock policy, and automated testing of all SCPI commands.
+  \item Implemented C++ signal processing (Boost, Eigen); extended a cross-platform C++/Qt application (Linux, Windows, macOS on ARM and x86).
+  \item Designed GitLab CI/CD pipelines and Docker build environments from Yocto SDK toolchains; administered GitLab.
+}
+
+\expentry{Software Engineer}{Spacetek Technology AG\,|\,Switzerland}{April 2021 -- September 2023}{%
+  \item Developed embedded software in C and C++ (CMake) for a scientific measurement instrument; built custom Yocto Linux images with OTA updates via Mender.
+  \item Implemented REST APIs in Go over HTTPS; managed an HDF5-based data lake.
+  \item Wrote real-time signal processing for noisy signals in Python and C++; created the instrument's SDK.
+  \item Delivered user interfaces in Qt (C++) and Svelte (JavaScript).
+  \item Added automated tests (GoogleTest, Pytest); maintained GitLab CI/CD pipelines.
+}
+
+\expentry{Research Engineer}{Ottobock\,|\,Germany}{September 2020 -- March 2021}{%
+  \item Developed closed-loop motor control for high-end prostheses (C++, Python, Node.js).
+  \item Implemented data acquisition from a sensor network (temperature, pressure, and current over Modbus and I\textsuperscript{2}C), with machine-learning-based analysis.
+}
+
+\expentry{Software Engineering Intern}{Ottobock\,|\,Germany}{February -- August 2020}{%
+  \item Built a Python GUI for a large-format 3D printer: extrusion calibration, pressure sensor monitoring, and stepper motor control over Bluetooth to an ARM\,M4 microcontroller (C++).
+}
+
+\expentry{Research Intern}{Inria -- LIRMM\,|\,France}{April -- July 2019}{%
+  \item Developed a smartwatch application (Tizen) for data acquisition; quantified and analyzed tremor in Parkinson's disease.
+}
+
+% -- Education ----------------------------------------------
+\rsection{Education}
+
+\eduentry{M.Eng.\ Biomedical / Medical Device Engineering}{Montpellier University\,|\,France}{2015 -- 2020}{%
+  Master of Engineering in Medical Device Engineering -- Digital Sciences for Health. Specialized in Health Device Engineering.
+}
+
+\eduentry{B.Sc.\ Electronic Engineering}{Montpellier University\,|\,France}{2015 -- 2018}{%
+  Bachelor's degree in Electronic Engineering. Capstone: STM32-controlled spider robot (mechanics, electronics, and firmware).
+}
+
+% -- Certifications (right column) --------------------------
+\rsection{Certifications}
+
+\certentry{iSAQB\textregistered{} Certified Professional for Software Architecture}{Foundation Level (CPSA-F)}{September 2024}{%
+  \item Software architecture fundamentals; role and tasks of the software architect
+  \item Architecture requirements and goals, including quality goals
+  \item Components, building blocks, interfaces, and dependencies
+  \item Cross-cutting concerns and technical concepts
+  \item Documentation and communication of architectures
+}
+\certentry{Negotiation Fundamentals}{INSEAD -- Online microcredential}{November 2026}{%
+  \item Core negotiation concepts across theoretical, cognitive, and strategic dimensions
+  \item Actionable techniques to improve negotiating behavior and outcomes
+  \item Analytical thinking, persuasion, and self-awareness
+}
+
+% -- Hobbies ------------------------------------------------
+\rsection{Hobbies}
+{\small\color{dark} Rock climbing\enskip\textperiodcentered\enskip Hiking\enskip\textperiodcentered\enskip Paragliding\enskip\textperiodcentered\enskip Skiing / snowboarding\enskip\textperiodcentered\enskip Drumming}
+
+\vspace{6pt}
+
+% -- Other --------------------------------------------------
+\rsection{Other}
+{\small\color{dark}
+\textbf{Nationalities:} France, New Zealand, United States of America.\\[2pt]
+\textbf{Permits:} Driver's license.
+}
+
+\end{paracol}
+\end{document}
